@@ -2,6 +2,7 @@ import argparse
 import os
 import sqlite3
 import sys
+from collections import Counter, OrderedDict
 from pathlib import Path
 
 XDG_DATA_HOME = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
@@ -56,15 +57,29 @@ def main():
         print(f"Could not read {DB_PATH}: {e}", file=sys.stderr)
         return
 
+    print("# English Mistake Log\n")
+
+    if not rows:
+        print("_No entries found for the given range._")
+        return
+
+    counts = Counter(category for _, category, _, _ in rows)
+    summary = " · ".join(f"{counts[c]} {c}" for c in LABELS if c in counts)
+    entry_word = "entry" if len(rows) == 1 else "entries"
+    print(f"_{len(rows)} {entry_word} — {summary}_\n")
+
+    by_date = OrderedDict()
     for ts, category, quote, correction in rows:
-        label = LABELS.get(category, category)
-        print("---\n")
-        print(ts)
-        print("You wrote:\n")
-        print(f"> {quote}\n")
-        print(f"{label}: {correction}\n")
-    if rows:
-        print("---")
+        date, _, time = ts.partition("T")
+        by_date.setdefault(date, []).append((time, category, quote, correction))
+
+    for date in reversed(by_date):
+        print(f"## {date}\n")
+        for time, category, quote, correction in by_date[date]:
+            label = LABELS.get(category, category)
+            print(f"### {time[:5]} — {label}\n")
+            print(f"> {quote}\n")
+            print(f"**Fix:** {correction}\n")
 
 
 if __name__ == "__main__":
