@@ -1,6 +1,6 @@
 {
   imports = [
-    ./ai.nix
+    ./ai
     ./audit.nix
     ./fprintd.nix
     ./git.nix

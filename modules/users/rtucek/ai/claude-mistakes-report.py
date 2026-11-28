@@ -28,7 +28,9 @@ def main():
     parser = argparse.ArgumentParser(
         description="Render the Claude English-mistake log as markdown."
     )
-    parser.add_argument("--since", help="lower bound (YYYY-MM-DD or full ISO timestamp)")
+    parser.add_argument(
+        "--since", help="lower bound (YYYY-MM-DD or full ISO timestamp)"
+    )
     parser.add_argument("--to", help="upper bound (YYYY-MM-DD or full ISO timestamp)")
     args = parser.parse_args()
 
