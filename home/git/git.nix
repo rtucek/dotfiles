@@ -33,6 +33,7 @@
         "/.tmuxinator.yml"
         "/.claude/"
         "Session.vim"
+        "__pycache__/"
       ];
 
       maintenance.enable = true;
