@@ -1,8 +1,10 @@
 import argparse
+import os
 import sqlite3
 from pathlib import Path
 
-DB_PATH = Path.home() / "claude-spell-mistakes.db"
+XDG_DATA_HOME = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
+DB_PATH = XDG_DATA_HOME / "claude" / "spell-mistakes.db"
 
 LABELS = {
     "typo": "Typo mistake",

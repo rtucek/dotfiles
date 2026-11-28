@@ -34,7 +34,9 @@ in
             understand intent and never correct them, so they get nothing to learn
             from. Track mistakes so they can review and improve over time.
 
-            Storage: SQLite database at `~/claude-spell-mistakes.db`, table `mistakes`:
+            Storage: SQLite database at `$XDG_DATA_HOME/claude/spell-mistakes.db`
+            (falls back to `~/.local/share/claude/spell-mistakes.db` if
+            `XDG_DATA_HOME` is unset), table `mistakes`:
 
             - `id` INTEGER PRIMARY KEY AUTOINCREMENT
             - `ts` TEXT, ISO 8601 (`YYYY-MM-DDTHH:MM:SS`), use the real current time
@@ -74,8 +76,10 @@ in
 
             ```
             python3 - <<'PY'
-            import sqlite3, pathlib
-            db = pathlib.Path.home() / "claude-spell-mistakes.db"
+            import os, sqlite3, pathlib
+            data_home = pathlib.Path(os.environ.get("XDG_DATA_HOME", pathlib.Path.home() / ".local" / "share"))
+            db = data_home / "claude" / "spell-mistakes.db"
+            db.parent.mkdir(parents=True, exist_ok=True)
             conn = sqlite3.connect(db)
             conn.execute("PRAGMA journal_mode=WAL")
             conn.execute("PRAGMA busy_timeout=5000")
