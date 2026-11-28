@@ -1,6 +1,7 @@
 import argparse
 import os
 import sqlite3
+import sys
 from pathlib import Path
 
 XDG_DATA_HOME = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
@@ -43,9 +44,17 @@ def main():
         query += " WHERE " + " AND ".join(clauses)
     query += " ORDER BY ts"
 
-    conn = sqlite3.connect(DB_PATH)
-    rows = conn.execute(query, params).fetchall()
-    conn.close()
+    if not DB_PATH.exists():
+        print(f"No mistakes log found at {DB_PATH}.", file=sys.stderr)
+        return
+
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        rows = conn.execute(query, params).fetchall()
+        conn.close()
+    except sqlite3.OperationalError as e:
+        print(f"Could not read {DB_PATH}: {e}", file=sys.stderr)
+        return
 
     for ts, category, quote, correction in rows:
         label = LABELS.get(category, category)
