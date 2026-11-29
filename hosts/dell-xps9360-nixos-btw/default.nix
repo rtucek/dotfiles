@@ -4,6 +4,7 @@
     ./hardware-configuration.nix
     inputs.nixos-hardware.nixosModules.dell-xps-13-9360
     ../../modules
+    ./sops.nix
   ];
 
   networking.hostName = "dell-xps9360-nixos-btw";
