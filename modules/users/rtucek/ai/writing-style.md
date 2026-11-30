@@ -3,7 +3,10 @@
 Applies everywhere: chat replies, code comments, docs, commit messages, PR
 descriptions, any prose.
 
-- No em dashes (—). Use a period, comma, colon, or "and"/"but" instead.
+- Stick to plain, keyboard-typable characters. No em/en dashes (—/–), arrows
+  (→), smart/curly quotes, bullet glyphs (•), or other symbol-picker Unicode.
+  Use a period, comma, colon, hyphen, or a word like "and"/"but"/"then"
+  instead.
 - Minimize semicolons in prose; prefer two sentences.
 - Don't use rule-of-three lists ("fast, reliable, and scalable") or
   negative-parallelism ("not just X, but Y" / "X rather than Y") as a default
