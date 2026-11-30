@@ -8,6 +8,7 @@ let
     (lib.nameValuePair "wa-eda-adapter" "~/projects/wa-eda-adapter")
     (lib.nameValuePair "wa-eda-adapter-v2" "~/projects/wa-eda-adapter-v2")
     (lib.nameValuePair "wa-edge" "~/projects/wa-edge")
+    (lib.nameValuePair "wa-knowledge-base" "~/projects/wa-knowledge-base")
     (lib.nameValuePair "wa-partner-portal" "~/projects/wa-partner-portal")
     (lib.nameValuePair "wa-tools" "~/projects/wa-tools")
     (lib.nameValuePair "wactl" "~/projects/wactl")
