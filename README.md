@@ -47,7 +47,7 @@ For security reasons, each host is expected to have its own dedicated key, locat
 
 In order to generate a new key, run:
 
-```sh
+```bash
 age-keygen -pq
 ```
 
@@ -60,7 +60,7 @@ Store the output in a temporary file.
 Create a dedicated SOPS file for encrypting the host key. The general convention is to locate the
 host key in `./secrets/hosts/${HOSTNAME}.yaml`.
 
-```
+```bash
 # Create the file via
 sops edit ./secrets/hosts/tux-ibp-amdgen9-nixos-btw.yaml
 ```
@@ -108,7 +108,7 @@ creation_rules:
 
 Finally, re-encrypt all secrets with the new key by running:
 
-```sh
+```bash
 find secrets -name '*.yaml' -type f -print0 | xargs -0 -l sops updatekeys --yes
 ```
 
@@ -242,13 +242,15 @@ used as the boot loader.
 
 These prerequisites can be checked via `bootctl status`:
 
-```
+```console
 $ bootctl status
 System:
-     Firmware: UEFI 2.40 (American Megatrends 5.11)
-  Secure Boot: disabled (disabled)
- TPM2 Support: yes
- Boot into FW: supported
+      Firmware: UEFI 2.40 (American Megatrends 5.11)
+ Firmware Arch: x64
+   Secure Boot: disabled (disabled)
+  TPM2 Support: yes
+  Measured UKI: no
+  Boot into FW: supported
 
 Current Boot Loader:
        Product: systemd-boot 260.5
@@ -295,7 +297,7 @@ nixos-rebuild switch --flake . --sudo
 
 Finally, verify that your machine is ready to have Secure Boot activated:
 
-```
+```console
 $ sudo sbctl verify
 Verifying file database and EFI images in /boot...
 ✓ /boot/EFI/BOOT/BOOTX64.EFI is signed
@@ -339,7 +341,7 @@ for steps matching your hardware.
 
 Once enabled and booted back into the system, enroll the keys:
 
-```
+```console
 $ sudo sbctl enroll-keys --microsoft
 Enrolling keys to EFI variables...
 With vendor keys from microsoft...✓
@@ -352,7 +354,8 @@ empty dbx weakens protection against revoked, Microsoft-signed bootkits.
 
 Reboot once more and verify that Secure Boot is active:
 
-```
+```console
+$ bootctl status
 System:
       Firmware: UEFI 2.40 (American Megatrends 5.11)
  Firmware Arch: x64
