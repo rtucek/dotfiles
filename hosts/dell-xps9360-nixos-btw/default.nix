@@ -29,6 +29,8 @@
 
     ai.claude-code.enable = true;
 
+    boot.secureboot.enable = true;
+
     virtualisation = {
       docker.enable = true;
       podman.enable = true;

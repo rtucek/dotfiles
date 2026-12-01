@@ -6,6 +6,7 @@
     ./git.nix
     ./home.nix
     ./hyprland.nix
+    ./secureboot.nix
     ./tmuxinator.nix
     ./user.nix
     ./virtualisation.nix
