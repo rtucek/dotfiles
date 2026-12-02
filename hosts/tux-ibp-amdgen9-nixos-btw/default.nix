@@ -18,6 +18,8 @@
   };
 
   rtucek = {
+    boot.secureboot.enable = true;
+
     hyprland.monitors = [
       {
         output = "eDP-1";
