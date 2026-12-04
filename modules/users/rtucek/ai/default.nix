@@ -28,45 +28,51 @@ in
         enable = true;
         settings = {
           theme = "dark";
-          # Lets english-mistake-log.md invoke claude-log-mistake with varying args
-          # without re-prompting each time: the allowlist matches on the command
-          # prefix, not the full argument string.
+
           permissions = {
-            allow = [ "Bash(claude-log-mistake:*)" ];
+            allow = [
+              # Let english-mistake-log.md invoke claude-log-mistake with varying args without
+              # re-prompting each time.
+              "Bash(claude-log-mistake:*)"
+            ];
           };
-          # Fires on every user turn and some Claude-initiated ones (such as after compaction, which
-          # should be no-op there).
-          #
-          # Reinforces english-mistake-log.md with a fresh per-turn nudge, since that rule has no
-          # natural trigger in Claude's own response-composition the way citation and/or engagement
-          # rules do. It was found to be the rule most often silently skipped in long sessions.
-          #
-          # `matcher` is not applicable to UserPromptSubmit (no tool to match against) and is omitted.
+
           hooks = {
             UserPromptSubmit = [
               {
                 hooks = [
                   {
+                    # Fires on every user turn and some Claude-initiated ones (such as after
+                    # compaction, which should be no-op there).
+                    #
+                    # Reinforces english-mistake-log.md with a fresh per-turn nudge, since that rule
+                    # has no natural trigger in Claude's own response-composition the way citation
+                    # and/or engagement rules do. It was found to be the rule most often silently
+                    # skipped in long sessions.
+                    #
+                    # `matcher` is not applicable to UserPromptSubmit (no tool to match against) and
+                    # is omitted.
                     type = "command";
                     command = "echo 'Hook reminder: before replying, check the message you just received for typos/grammar mistakes and log them per english-mistake-log.md - do not skip this because the message is technical or task-focused.'";
                   }
                 ];
               }
             ];
-            # Mechanical check (not just a nudge)
-            #
-            # writing-style.md violations land in text Claude produces, so unlike the mistake-log
-            # reminder above, this is actually checkable by script.
-            # Scoped to *.md only for now.
-            #
-            # Warns via additionalContext rather than blocking: a hard gate would yield
-            # false-positive on legitimate quoted/historical prose (e.g. a KB article discussing
-            # typography, or verbatim third-party text).
+
             PostToolUse = [
               {
                 matcher = "Write|Edit";
                 hooks = [
                   {
+                    # Mechanical check (not just a nudge)
+                    #
+                    # writing-style.md violations land in text Claude produces, so unlike the
+                    # mistake-log reminder above, this is actually checkable by script. Scoped to
+                    # *.md only for now.
+                    #
+                    # Warns via additionalContext rather than blocking: a hard gate would yield
+                    # false-positive on legitimate quoted/historical prose (e.g. a KB article
+                    # discussing typography, or verbatim third-party text).
                     type = "command";
                     command = "$HOME/.claude/hooks/check-writing-style";
                   }
@@ -75,6 +81,7 @@ in
             ];
           };
         };
+
         hooks = {
           check-writing-style = ''
             #!/usr/bin/env bash
@@ -103,6 +110,7 @@ in
             jq -n --arg ctx "$context" '{hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: $ctx}}'
           '';
         };
+
         rules = {
           engagement = ./engagement.md;
           source-citation = ./source-citation.md;
