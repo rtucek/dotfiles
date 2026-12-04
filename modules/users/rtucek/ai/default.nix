@@ -8,6 +8,7 @@ let
   cfg = config.rtucek.ai;
 
   claudeMistakesReport = import ./claude-mistakes-report.nix { inherit pkgs; };
+  claudeLogMistake = import ./claude-log-mistake.nix { inherit pkgs; };
 in
 {
   options.rtucek.ai = {
@@ -18,12 +19,21 @@ in
 
   config = lib.mkIf cfg.claude-code.enable {
     home-manager.users.rtucek = {
-      home.packages = [ claudeMistakesReport ];
+      home.packages = [
+        claudeMistakesReport
+        claudeLogMistake
+      ];
 
       programs.claude-code = {
         enable = true;
         settings = {
           theme = "dark";
+          # Lets english-mistake-log.md invoke claude-log-mistake with varying args
+          # without re-prompting each time: the allowlist matches on the command
+          # prefix, not the full argument string.
+          permissions = {
+            allow = [ "Bash(claude-log-mistake:*)" ];
+          };
           # Fires on every user turn and some Claude-initiated ones (such as after compaction, which
           # should be no-op there).
           #
