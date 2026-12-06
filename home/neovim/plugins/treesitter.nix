@@ -43,7 +43,6 @@
             gotmpl
             gpg
             graphql
-            hlsplaylist
             html
             http
             hyprlang
@@ -86,7 +85,6 @@
             svelte
             sway
             textproto
-            tmux
             toml
             twig
             typescript
