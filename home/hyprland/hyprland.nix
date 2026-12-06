@@ -96,21 +96,9 @@
           ### ENVIRONMENT VARIABLES ###
           #############################
 
-          # See https://wiki.hypr.land/Configuring/Environment-variables/
-          env = [
-            {
-              _args = [
-                "XCURSOR_SIZE"
-                "24"
-              ];
-            }
-            {
-              _args = [
-                "HYPRCURSOR_SIZE"
-                "24"
-              ];
-            }
-          ];
+          # Cursor variables live in environment.sessionVariables (system/programs/hyprland), not in
+          # Hyprland's env: under UWSM, Hyprland's env entries never reach systemd user services
+          # such as hypridle/hyprlock.
 
           ###################
           ### PERMISSIONS ###
