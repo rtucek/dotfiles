@@ -9,8 +9,11 @@
       enable = true;
       xwayland.enable = true;
 
-      systemd.enable = true;
-      systemd.variables = [ "--all" ];
+      # UWSM (programs.hyprland.withUWSM) owns the session targets and the environment export.
+      # HM's conflicts with it:
+      # Its start hook stops hyprland-session.target which propagates the stop to
+      # graphical-session.target and takes the UWSM session down with it.
+      systemd.enable = false;
 
       configType = "lua";
       settings =
