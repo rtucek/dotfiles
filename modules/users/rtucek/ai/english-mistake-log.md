@@ -10,9 +10,9 @@ Storage: SQLite database at `$XDG_DATA_HOME/claude/spell-mistakes.db`
 `XDG_DATA_HOME` is unset), table `mistakes`, written via the
 `claude-log-mistake` CLI (not the `sqlite3` CLI directly):
 
-- `--ts`, ISO 8601 (`YYYY-MM-DDTHH:MM:SS`). Use the real current time, not
-  a guess: pass `--ts "$(date +%Y-%m-%dT%H:%M:%S)"` for the common case, or
-  an explicit timestamp when backdating a specific entry.
+- `--ts`, optional, ISO 8601 (`YYYY-MM-DDTHH:MM:SS`). Omit it for the
+  common case, the CLI then stores the current local time. Pass a literal
+  timestamp only when backdating a specific entry.
 - `--category`, one of `typo`, `grammar`, `phrasing`, `punctuation`
 - `--quote`, the sentence or fragment as written, with surrounding context
   (use `[...]` for truncation) so the mistake is identifiable later
@@ -46,12 +46,17 @@ achieving perfect formal English, skip borderline style nitpicks.
 Insert with the `claude-log-mistake` CLI, e.g.:
 
 ```
-claude-log-mistake \
-  --ts "$(date +%Y-%m-%dT%H:%M:%S)" \
-  --category typo \
-  --quote "..." \
-  --correction "**fixed** (not original)"
+claude-log-mistake --category typo --quote "..." --correction "**fixed** (not original)"
 ```
+
+Run each insert as its own standalone Bash call, one call per mistake.
+Several calls in parallel within one turn are fine. The permission
+allowlist only matches a plain `claude-log-mistake ...` command, so
+anything else triggers an approval prompt:
+
+- no chaining with `&&`, `;`, `|` or newlines, neither with another
+  `claude-log-mistake` nor with other commands
+- no `$(...)`, backticks or shell variables in the arguments
 
 The user prunes old rows themselves with `sqlite3`/`litecli`; never run
 `DELETE` on this table yourself. A markdown report can be generated with

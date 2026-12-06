@@ -1,6 +1,7 @@
 import argparse
 import os
 import sqlite3
+from datetime import datetime
 from pathlib import Path
 
 XDG_DATA_HOME = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
@@ -15,13 +16,14 @@ def main():
     )
     parser.add_argument(
         "--ts",
-        required=True,
-        help="ISO 8601 timestamp (YYYY-MM-DDTHH:MM:SS), e.g. $(date +%%Y-%%m-%%dT%%H:%%M:%%S)",
+        default=None,
+        help="ISO 8601 timestamp (YYYY-MM-DDTHH:MM:SS), defaults to the current local time",
     )
     parser.add_argument("--category", required=True, choices=CATEGORIES)
     parser.add_argument("--quote", required=True)
     parser.add_argument("--correction", required=True)
     args = parser.parse_args()
+    ts = args.ts or datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
 
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
@@ -40,7 +42,7 @@ def main():
     )
     conn.execute(
         "INSERT INTO mistakes (ts, category, quote, correction) VALUES (?, ?, ?, ?)",
-        (args.ts, args.category, args.quote, args.correction),
+        (ts, args.category, args.quote, args.correction),
     )
     conn.commit()
     conn.close()
