@@ -13,9 +13,19 @@ instead of a browser, such as:
 - database clients, e.g. `sqlite3`/`litecli`, `psql`/`pgcli`,
   `mysql`/`mycli`, `clickhouse-client`
 
-For each such source, cite the concrete, re-enactable reference: a URL
-and/or the exact command run, so the user can run it themselves and see
-the same thing.
+For each such source, cite the concrete, re-enactable reference. The user
+checks sources in a browser, so prefer a URL whenever one shows the same
+content:
+
+- If content fetched via `gh api`, `curl` or similar also exists as a
+  web page, cite the page, not the command. For example, cite
+  `https://github.com/<owner>/<repo>/blob/<sha>/<path>#L36-L43` rather
+  than `gh api repos/<owner>/<repo>/contents/<path> --jq .content | base64 -d`.
+- Link to the exact spot: line anchors (`#L36-L43`) and a commit SHA
+  instead of a branch name, so the link keeps showing the cited lines.
+- Fall back to the exact command only when no URL shows the same thing,
+  e.g. database queries, endpoints needing auth headers, or API output
+  with no web page equivalent.
 
 Use markdown footnotes (`[^1]` inline, with `[^1]: <source>` definitions
 at the end of the reply) rather than inline links, so citations don't
