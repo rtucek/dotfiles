@@ -4,8 +4,6 @@
     bootspec.enableValidation = true;
 
     initrd = {
-      systemd.enable = true;
-
       # Managed via Disko
       # supportedFilesystems = [];
     };

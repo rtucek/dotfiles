@@ -9,6 +9,7 @@
   environment.sessionVariables = {
     XCURSOR_THEME = "Adwaita";
     XCURSOR_SIZE = "24";
+    HYPRCURSOR_SIZE = "24";
   };
 
   programs.hyprland = {

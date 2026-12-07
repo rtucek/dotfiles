@@ -1,4 +1,19 @@
 { lib, pkgs, ... }:
+let
+  # programs.hyprland.withUWSM still ships the plain hyprland.desktop next to hyprland-uwsm.desktop.
+  #
+  # The plain session never reaches graphical-session.target (HM's systemd integration is off in
+  # favor of UWSM), so it would come up without waybar, hypridle, etc.
+  #
+  # ReGreet takes the first session file of a given name along XDG_DATA_DIRS and skips it if
+  # Hidden=true, so shadow it.
+  hiddenSessions = pkgs.writeTextDir "share/wayland-sessions/hyprland.desktop" ''
+    [Desktop Entry]
+    Type=Application
+    Name=Hyprland
+    Hidden=true
+  '';
+in
 {
   environment.systemPackages = [
     pkgs.hyprland
@@ -27,7 +42,7 @@
       mode = "0644";
       text = ''
         hl.on("hyprland.start", function()
-          hl.exec_cmd("${lib.getExe pkgs.regreet}; ${lib.getBin pkgs.hyprland}/bin/hyprctl dispatch 'hl.dsp.exit()'")
+          hl.exec_cmd("XDG_DATA_DIRS=${hiddenSessions}/share:$XDG_DATA_DIRS ${lib.getExe pkgs.regreet};${lib.getBin pkgs.hyprland}/bin/hyprctl dispatch 'hl.dsp.exit()'")
         end)
         hl.config({
           misc = {
@@ -40,7 +55,7 @@
     };
   };
 
-  programs.regreet = {
+  services.displayManager.regreet = {
     enable = true;
     settings = {
       commands = {

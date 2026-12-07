@@ -6,7 +6,7 @@ in
   options.rtucek.home = {
     stateVersion = lib.mkOption {
       type = lib.types.str;
-      default = "26.05";
+      default = "26.11";
       description = ''
         Home Manager's `home.stateVersion`.
       '';
