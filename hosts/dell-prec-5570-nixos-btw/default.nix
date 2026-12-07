@@ -21,6 +21,8 @@
   };
 
   rtucek = {
+    boot.secureboot.enable = true;
+
     home = {
       sops.defaultSopsFile = ../../secrets/work/watt-analytics/rtucek.yaml;
     };
