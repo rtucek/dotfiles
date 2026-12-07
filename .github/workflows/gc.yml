@@ -32,10 +32,14 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v6
-      - uses: Mic92/hestia@v3
+      # The action wires its daemon into nix.conf, so nix must be present.
+      - uses: cachix/install-nix-action@v31
         with:
-          # Token-capture-only mode: no daemon, just the cache API tokens.
-          version: ""
+          install_url: https://nixos.org/nix/install
+      # Default `version` (latest release) is what exports HESTIA_BIN. The
+      # daemon it starts is unused here, GC only needs the binary and the
+      # cache API tokens.
+      - uses: Mic92/hestia@v3
       - name: Run garbage collection
         run: |
           "$HESTIA_BIN" gc ${{ inputs.dry-run && '--dry-run' || '' }}
