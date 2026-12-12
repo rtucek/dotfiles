@@ -88,7 +88,19 @@ in
         value = {
           description = "Load Audit Rules for `${name}` after reaching `${ruleCfg.triggerUnit}`";
           wantedBy = [ ruleCfg.triggerUnit ];
-          after = [ ruleCfg.triggerUnit ];
+          # `audit-rules-nixos.service` (from `security.audit.enable`, needed regardless for the
+          # kernel audit subsystem and auditd itself) always runs a blanket `auditctl -D` as part of
+          # its own rule file, even with an empty `security.audit.rules`.
+          #
+          # `after` ensures we only ever load on top of that wipe, never before it. `partOf` ensures
+          # that if that unit ever restarts later (not just at boot), ours restarts right after it
+          # and reloads, instead of staying wiped until the next reboot.
+          after = [
+            ruleCfg.triggerUnit
+            "audit-rules-nixos.service"
+          ];
+          wants = [ "audit-rules-nixos.service" ];
+          partOf = [ "audit-rules-nixos.service" ];
           serviceConfig = {
             Type = "oneshot";
             RemainAfterExit = true;
