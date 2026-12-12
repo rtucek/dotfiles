@@ -30,5 +30,11 @@ in
       enable = true;
       pkiBundle = "/var/lib/sbctl";
     };
+
+    # Secure Boot signing keys. Not under /home, available from early boot.
+    rtucek.audit.rule.sbctl_keys = {
+      triggerUnit = "-.mount";
+      dirs = [ "${config.boot.lanzaboote.pkiBundle}/keys" ];
+    };
   };
 }
