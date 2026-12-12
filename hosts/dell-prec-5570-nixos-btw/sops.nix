@@ -9,12 +9,12 @@
     ssh_private_key.sopsKey = "ssh/private_key";
     ssh_public_key.sopsKey = "ssh/public_key";
     gh_token.sopsKey = "gh_token";
+    do_token.sopsKey = "do_token";
   };
 
   home-manager.users.rtucek = {
     sops = {
       secrets = {
-        do_token = { };
         rclone_wa_access_key_id = {
           key = "rclone/wa/access_key_id";
         };
@@ -29,12 +29,6 @@
         };
       };
       templates = {
-        doConf = {
-          path = "${config.home-manager.users.rtucek.home.homeDirectory}/.config/doctl/config.yaml";
-          file = (pkgs.formats.yaml { }).generate "" {
-            access-token = config.home-manager.users.rtucek.sops.placeholder.do_token;
-          };
-        };
         rcloneConf = {
           path = "${config.home-manager.users.rtucek.home.homeDirectory}/.config/rclone/rclone.conf";
           content = lib.generators.toINI { } {
