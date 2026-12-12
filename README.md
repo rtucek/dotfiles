@@ -412,6 +412,51 @@ If you wish to change the predefined 33 % VG disk size consumption, override
 `disko.devices.lvm_vg.volgroup0.lvs.lv_home.size`, respectively.
 
 
+### File access auditing
+
+A fixed set of security-relevant files and directories is watched via the Linux audit subsystem
+(`auditd`):
+- decrypted secrets
+- the age identity
+- SSH private keys (host and user)
+- `~/.ssh` & `authorized_keys`
+- `/etc/shadow`, `/etc/sudoers`, `/etc/passwd` and `/etc/group`
+- If enabled, Secure Boot's signing keys
+
+Each watched set is its own systemd unit, loading its rules under an audit key unique to that set
+(see [`modules/users/rtucek/audit.nix`](modules/users/rtucek/audit.nix) for why this is a
+hand-rolled unit per set rather than NixOS's built-in `security.audit.rules`).
+
+To see which rules are currently loaded:
+
+```console
+$ sudo auditctl -l
+```
+
+To tail matching events live:
+
+```console
+$ sudo journalctl -f _TRANSPORT=audit
+```
+
+Or to look up past events for one set by its key:
+
+```console
+$ sudo ausearch -k secret_gh_token
+```
+
+To add a new watch, add an entry to `rtucek.audit.rule` either directly or via the `rtucek.secret`
+whitelist for a secret, which audits it automatically:
+
+```nix
+rtucek.audit.rule.my_new_set = {
+  triggerUnit = "home.mount"; # or "-.mount" for anything not under /home
+  paths = [ "/path/to/a/file" ];
+  dirs = [ "/path/to/a/directory" ]; # watched recursively
+};
+```
+
+
 [^disko-docs]: https://github.com/nix-community/disko
 [^sops-nix-docs]: https://github.com/mic92/sops-nix
 [^nixos-anywhere-docs]: https://nix-community.github.io/nixos-anywhere
