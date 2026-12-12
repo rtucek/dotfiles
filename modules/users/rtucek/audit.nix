@@ -132,8 +132,31 @@ in
             "audit-rules-nixos.service"
           ]
           ++ sopsAfter;
-          wants = [ "audit-rules-nixos.service" ];
+          # `after` alone on the sops unit is not enough:
+          #
+          # `man systemd.unit` is explicit that ordering is "independent of and orthogonal to"
+          # requirement dependencies and only takes effect "if both units are being started" as part
+          # of the same transaction.
+          #
+          # We're pulled in via `wantedBy = [ triggerUnit ]`, which is a transaction the sops unit
+          # has no reason to be part of unless something also pulls it in.
+          # Hence adding `wants` here too.
+          wants = [ "audit-rules-nixos.service" ] ++ sopsAfter;
           partOf = [ "audit-rules-nixos.service" ];
+          # Even with the ordering above, a path under `/home` that's only materialized via
+          # home-manager's own per-user activation (anything without a fixed custom `path`, e.g.
+          # `gh_token`) isn't guaranteed to exist yet - in particular, in case of sops-nix
+          # templates:
+          #
+          # For tempaltes, the materialization happens in a systemd *user* unit (`sops-nix.service`
+          # inside `user@<uid>.service`'s own instance), gated on that user's session actually
+          # starting. A system unit has no way to order against a unit living inside a different
+          # manager instance, so `After=`/`Wants=` can't close this gap.
+          #
+          # Retrying instead sidesteps needing to know when (or whether) that happens.
+          # The sops-nix maintainer recommends the same pattern for this exact class of problem.
+          # see https://github.com/Mic92/sops-nix/issues/149 for details
+          startLimitIntervalSec = 0;
           serviceConfig = {
             Type = "oneshot";
             RemainAfterExit = true;
@@ -142,6 +165,8 @@ in
             # config switch removes this entry entirely.
             # Without this, the kernel-side rule outlives the systemd unit that loaded it.
             ExecStop = "${pkgs.audit}/bin/auditctl -D -k ${auditKey}";
+            Restart = "on-failure";
+            RestartSec = "15s";
           };
         };
       }
