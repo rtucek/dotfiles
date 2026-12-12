@@ -165,14 +165,18 @@ in
         ) secretDefs.${name}.templates)
       ) { } (builtins.attrNames enabledSecrets);
 
-      # One named rule set per audited secret, via the shared API in `audit.nix`. Covers the
-      # secret's own decrypted path plus every template it feeds (see `secretDefs` above).
+      # One named rule set per audited secret, via the shared API in `audit.nix`.
+      # Covers the secret's own decrypted path plus every template it feeds (see `secretDefs`
+      # above).
       rtucek.audit.rule = lib.mapAttrs' (name: secretCfg: {
         name = "secret_${name}";
-        value.paths = [
-          config.home-manager.users.rtucek.sops.secrets.${name}.path
-        ]
-        ++ map (templateDef: templateDef.path) (builtins.attrValues secretDefs.${name}.templates);
+        value = {
+          triggerUnit = "home.mount";
+          paths = [
+            config.home-manager.users.rtucek.sops.secrets.${name}.path
+          ]
+          ++ map (templateDef: templateDef.path) (builtins.attrValues secretDefs.${name}.templates);
+        };
       }) (lib.filterAttrs (_: secretCfg: secretCfg.auditAccess) enabledSecrets);
     };
 }

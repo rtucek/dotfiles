@@ -9,6 +9,16 @@ let
 
   ruleType = lib.types.submodule {
     options = {
+      triggerUnit = lib.mkOption {
+        type = lib.types.str;
+        description = ''
+          The unit this rule set's own systemd unit is `wantedBy`/`after`. Use `"-.mount"` for paths
+          available from early boot (anything not under `/home`), `"home.mount"` for paths that need
+          the home filesystem mounted first (LVM-backed, not yet available at `sysinit.target`).
+          Required, no default: every rule set must state which case it's in.
+        '';
+      };
+
       paths = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [ ];
@@ -35,20 +45,28 @@ let
     ]) values;
 in
 {
-  # Note: we can't use `security.audit.rules`, as these rules will be merged into systemd's
-  # `audit-rules-nixos.service` unit, which runs immediately after sysinit.target.
+  # Note: we can't use `security.audit.rules` for 2 reasons:
   #
-  # However, this is too early, as at this time, LVM hasn't yet mounted the /home directory and
-  # therefore, fails to load the unit.
+  # 1) It's merged into systemd's `audit-rules-nixos.service` unit, which runs immediately after
+  # sysinit.target, which is too early for anything under /home as LVM hasn't mounted it yet.
   #
-  # The workaround is to load rules, referencing paths in /home in a separate systemd unit per named
-  # rule set, triggered by reaching the `home.mount` target.
+  # 2) Because that unit's rule file and `ExecStopPost` both run a blanket `auditctl -D` and as such
+  # deletes every rule in the kernel regardless of which unit loaded it.
+  # That makes it unsafe to coexist with anything else that manages rules independently, like this
+  # module, because any restart of that unit (a `nixos-rebuild switch`/`test` that
+  # touches `security.audit.rules` or a `systemctl restart`) would silently wipe out every
+  # rule loaded here too. There's also nothing to reload them since these are already-completed
+  # `RemainAfterExit` units that don't re-run on their own.
+  #
+  # Instead, each named rule set gets its own systemd unit, loading its rules under an audit key
+  # unique to that name, scoped `-D -k` eviction so one unit's stop/restart can never affect
+  # another's rules.
   options.rtucek.audit.rule = lib.mkOption {
     type = lib.types.attrsOf ruleType;
     default = { };
     description = ''
-      Named sets of auditd watches. Each name gets its own systemd oneshot unit (`wantedBy = [
-      "home.mount" ]`) that loads its rules under an audit key unique to that name, and cleanly
+      Named sets of auditd watches. Each name gets its own systemd oneshot unit (`wantedBy`/`after`
+      on `triggerUnit`) that loads its rules under an audit key unique to that name, and cleanly
       evicts them via `ExecStop` when the unit disappears (the whole entry removed, or emptied out
       to no paths/dirs).
     '';
@@ -68,16 +86,16 @@ in
       {
         name = "audit-rules-nixos-home-${name}";
         value = {
-          description = "Load Audit Rules for `${name}` after LVM mount";
-          wantedBy = [ "home.mount" ];
-          after = [ "home.mount" ];
+          description = "Load Audit Rules for `${name}` after reaching `${ruleCfg.triggerUnit}`";
+          wantedBy = [ ruleCfg.triggerUnit ];
+          after = [ ruleCfg.triggerUnit ];
           serviceConfig = {
             Type = "oneshot";
             RemainAfterExit = true;
             ExecStart = "${pkgs.audit}/bin/auditctl -R ${auditrules}";
             # Evicts this rule set's own rules (by key) when the unit is stopped, including when a
-            # config switch removes this entry entirely. Without this, the kernel-side rule
-            # outlives the systemd unit that loaded it.
+            # config switch removes this entry entirely.
+            # Without this, the kernel-side rule outlives the systemd unit that loaded it.
             ExecStop = "${pkgs.audit}/bin/auditctl -D -k ${auditKey}";
           };
         };
@@ -85,14 +103,21 @@ in
     ) (lib.filterAttrs (_: ruleCfg: ruleCfg.paths != [ ] || ruleCfg.dirs != [ ]) cfg);
 
     rtucek.audit.rule = {
-      age.paths = [ "/home/rtucek/.config/sops/age/keys.txt" ];
+      age = {
+        triggerUnit = "home.mount";
+        paths = [ "/home/rtucek/.config/sops/age/keys.txt" ];
+      };
 
-      # Common sops-nix runtime locations. These are watched as `dirs`, not `paths`, specifically
-      # because the symlinks our other rules watch (e.g. secrets.nix's per-secret rules) resolve
-      # through a per-generation directory that gets replaced on every activation; a `path` watch
-      # on those symlinks goes stale on the next switch, a `dir` watch on their stable parent
-      # doesn't.
+      # Common sops-nix runtime locations.
+      #
+      # These are watched as `dirs` not `paths`.
+      # Specifically, because the symlinks our other rules watch (e.g. secrets.nix's per-secret
+      # rules) resolve through a per-generation directory that gets replaced on every activation.
+      #
+      # A `path` watch on those symlinks goes stale on the next switch, but a `dir` watch on their
+      # stable parent doesn't.
       sops-common = {
+        triggerUnit = "home.mount";
         paths = [ "/home/rtucek/.config/sops-nix" ];
         dirs = [
           "/run/user/1000/secrets.d"
@@ -101,10 +126,14 @@ in
         ];
       };
 
-      # `~/.ssh/authorized_keys` doesn't exist today, so a `path` watch on it can't be added, there's
-      # no inode to pin at rule-load time. A `dir` watch on the parent catches it the moment it's
-      # created, and incidentally covers the id_ed25519[.pub] paths `secrets.nix` already watches too.
-      ssh-dir.dirs = [ "/home/rtucek/.ssh" ];
+      # `~/.ssh/authorized_keys` doesn't exist today so a `path` watch on it can't be added.
+      #
+      # There's no inode to pin at rule-load time. A `dir` watch on the parent catches it the moment
+      # it's created and covers the id_ed25519[.pub] paths `secrets.nix` already watches too.
+      ssh-dir = {
+        triggerUnit = "home.mount";
+        dirs = [ "/home/rtucek/.ssh" ];
+      };
     };
   };
 }

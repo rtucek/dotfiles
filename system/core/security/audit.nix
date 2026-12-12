@@ -1,40 +1,47 @@
-{ config, lib, ... }:
-let
-  # Files on the root filesystem, available from early boot, unlike anything under /home. No
-  # per-rule-set systemd unit needed here: `security.audit.rules` is merged into one rule file,
-  # reloaded atomically (full `-D` then reload) by upstream's `audit-rules-nixos.service` whenever
-  # the rule set changes, so there's no staleness/eviction problem to solve ourselves.
-  mkLines =
-    field: auditKey: values:
-    lib.concatMap (v: [
-      "-a always,exit -F arch=b64 -F ${field}=${v} -F perm=rwa -F key=${auditKey}"
-      "-a always,exit -F arch=b32 -F ${field}=${v} -F perm=rwa -F key=${auditKey}"
-    ]) values;
-in
+{ config, ... }:
 {
   security = {
-    audit = {
-      enable = true;
+    # Only enables the kernel audit subsystem and the auditd daemon.
+    #
+    # Actual rule content is loaded through `rtucek.audit.rule` (`modules/users/rtucek/audit.nix`)
+    # not `security.audit.rules` due to the following issues:
+    #
+    # Rules are merged into `audit-rules-nixos.service`, whose rule file and `ExecStopPost` both run
+    # a blanket `auditctl -D`. This deletes every rule in the kernel regardless of which unit loaded
+    # it. That's unsafe to coexist with a mechanism that scopes eviction by key and any restart of
+    # that unit would silently wipe out rules it doesn't even know about.
+    audit.enable = true;
+    auditd.enable = true;
+  };
 
-      rules = [
-        # Host key
-        "-a always,exit -F arch=b32 -F path=/secrets -F key=secrets_dir_host"
-        "-a always,exit -F arch=b64 -F path=/secrets -F key=secrets_dir_host"
-      ]
-      # SSH host private keys: audited for theft risk, not tampering, so this stays
-      # boot-persistent rather than gated to sshd.service actually running.
-      ++ mkLines "path" "ssh_host_keys" (map (hostKey: hostKey.path) config.services.openssh.hostKeys)
-      ++ mkLines "path" "authorized_keys" [ "/etc/ssh/authorized_keys.d/rtucek" ]
-      ++ mkLines "path" "system_accounts" [
+  # These live on the root filesystem (unlike /home, available from early boot), so they trigger off
+  # `-.mount` rather than `home.mount`.
+  rtucek.audit.rule = {
+    secrets_dir_host = {
+      triggerUnit = "-.mount";
+      paths = [ "/secrets" ];
+    };
+
+    # SSH host private keys: audited for theft risk, not tampering, so this stays boot-persistent
+    # rather than gated to sshd.service actually running.
+    ssh_host_keys = {
+      triggerUnit = "-.mount";
+      paths = map (hostKey: hostKey.path) config.services.openssh.hostKeys;
+    };
+
+    authorized_keys = {
+      triggerUnit = "-.mount";
+      paths = [ "/etc/ssh/authorized_keys.d/rtucek" ];
+    };
+
+    system_accounts = {
+      triggerUnit = "-.mount";
+      paths = [
         "/etc/shadow"
         "/etc/passwd"
         "/etc/group"
         "/etc/sudoers"
       ];
-    };
-
-    auditd = {
-      enable = true;
     };
   };
 }
