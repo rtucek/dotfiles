@@ -4,7 +4,14 @@
     defaultSopsFile = ../../secrets/private/hosts/tux-ibp-amdgen9-nixos-btw.yaml;
     ssh_private_key.sopsKey = "ssh/private_key";
     ssh_public_key.sopsKey = "ssh/public_key";
-    gh_token.sopsKey = "gh_token";
+    gh_token = {
+      sopsKey = "gh_token";
+      # Also audit the two places this token gets rendered into below.
+      extraAuditPaths = [
+        config.home-manager.users.rtucek.sops.templates.nixConf.path
+        config.home-manager.users.rtucek.sops.templates.ghHostsConf.path
+      ];
+    };
   };
 
   home-manager.users.rtucek = {
