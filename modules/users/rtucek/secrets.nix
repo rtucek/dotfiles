@@ -7,13 +7,50 @@
 let
   inherit (lib) types;
 
-  # Whitelist of secret names this module knows about, and where each one's decrypted content is
-  # placed. `path = null` means the secret isn't materialized at a custom location, it's only ever
-  # consumed via `sops.placeholder.<name>` (e.g. from a template elsewhere).
+  # Whitelist of secret names this module knows about + where each one's decrypted content is
+  # placed.
+  #
+  # `path = null` means the secret isn't materialized at a custom location, it's only ever consumed
+  # via `sops.placeholder.<name>` (e.g. from a template elsewhere).
+  #
+  # `templates` are fixed and non-overridable `sops.templates` entries this secret feeds.
+  # The same token is also audited wherever it ends up rendered.
+  #
+  # A host that genuinely needs something different can still override
+  # `home-manager.users.rtucek.sops.templates.<name>` directly with `lib.mkForce`.
+  homeDirectory = config.home-manager.users.rtucek.home.homeDirectory;
   secretDefs = {
-    ssh_private_key.path = "${config.home-manager.users.rtucek.home.homeDirectory}/.ssh/id_ed25519";
-    ssh_public_key.path = "${config.home-manager.users.rtucek.home.homeDirectory}/.ssh/id_ed25519.pub";
-    gh_token.path = null;
+    ssh_private_key = {
+      path = "${homeDirectory}/.ssh/id_ed25519";
+      templates = { };
+    };
+    ssh_public_key = {
+      path = "${homeDirectory}/.ssh/id_ed25519.pub";
+      templates = { };
+    };
+    gh_token = {
+      path = null;
+      templates = {
+        # Also consumed to avoid GitHub API rate limits during flake evaluation.
+        nixConf = {
+          path = "${homeDirectory}/.config/nix/nix.conf";
+          content = gh_token: "access-tokens = github.com=${gh_token}\n";
+        };
+        ghHostsConf = {
+          path = "${homeDirectory}/.config/gh/hosts.yml";
+          file =
+            gh_token:
+            (pkgs.formats.yaml { }).generate "" {
+              "github.com" = {
+                users.rtucek.oauth_token = gh_token;
+                git_protocol = "ssh";
+                oauth_token = gh_token;
+                user = "rtucek";
+              };
+            };
+        };
+      };
+    };
   };
 
   secretNames = builtins.attrNames secretDefs;
@@ -61,17 +98,6 @@ let
           description = ''
             Whether to set up a file access audit rule for this secret's decrypted path, mirroring
             `modules/users/rtucek/audit.nix`.
-          '';
-        };
-
-        extraAuditPaths = lib.mkOption {
-          type = types.listOf types.str;
-          default = [ ];
-          description = ''
-            Extra paths to cover under the same audit rule, for secrets that also end up embedded in
-            a host's own `sops.templates` (e.g. `gh_token` rendered into both `hosts.yml` and
-            `nix.conf`). Those rendered files aren't tracked by this module, so a host has to list
-            them here itself for them to be audited at all.
           '';
         };
       };
@@ -122,6 +148,23 @@ in
         // lib.optionalAttrs (secretDefs.${name}.path != null) { path = secretDefs.${name}.path; }
       ) enabledSecrets;
 
+      home-manager.users.rtucek.sops.templates = lib.foldl' (
+        acc: name:
+        acc
+        // (lib.mapAttrs (
+          _: templateDef:
+          {
+            inherit (templateDef) path;
+          }
+          // lib.optionalAttrs (templateDef ? content) {
+            content = templateDef.content config.home-manager.users.rtucek.sops.placeholder.${name};
+          }
+          // lib.optionalAttrs (templateDef ? file) {
+            file = templateDef.file config.home-manager.users.rtucek.sops.placeholder.${name};
+          }
+        ) secretDefs.${name}.templates)
+      ) { } (builtins.attrNames enabledSecrets);
+
       systemd.services = lib.mapAttrs' (
         name: secretCfg:
         let
@@ -129,7 +172,7 @@ in
           auditedPaths = [
             config.home-manager.users.rtucek.sops.secrets.${name}.path
           ]
-          ++ secretCfg.extraAuditPaths;
+          ++ map (templateDef: templateDef.path) (builtins.attrValues secretDefs.${name}.templates);
           ruleLines = lib.concatMap (p: [
             "-a always,exit -F arch=b64 -F path=${p} -F perm=rwa -F key=${auditKey}"
             "-a always,exit -F arch=b32 -F path=${p} -F perm=rwa -F key=${auditKey}"
