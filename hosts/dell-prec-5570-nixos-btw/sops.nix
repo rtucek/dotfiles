@@ -1,15 +1,23 @@
-{
-  config,
-  pkgs,
-  lib,
-  ...
-}:
+{ config, pkgs, ... }:
 {
   rtucek.secret = {
     ssh_private_key.sopsKey = "ssh/private_key";
     ssh_public_key.sopsKey = "ssh/public_key";
     gh_token.sopsKey = "gh_token";
     do_token.sopsKey = "do_token";
+  };
+
+  rtucek.programs.rclone.remotes.wasabi = {
+    config = {
+      type = "s3";
+      provider = "Wasabi";
+      endpoint = "s3.eu-central-1.wasabisys.com";
+      acl = "private";
+    };
+    secrets = {
+      access_key_id = config.home-manager.users.rtucek.sops.secrets.rclone_wa_access_key_id.path;
+      secret_access_key = config.home-manager.users.rtucek.sops.secrets.rclone_wa_secret_access_key.path;
+    };
   };
 
   home-manager.users.rtucek = {
@@ -29,19 +37,6 @@
         };
       };
       templates = {
-        rcloneConf = {
-          path = "${config.home-manager.users.rtucek.home.homeDirectory}/.config/rclone/rclone.conf";
-          content = lib.generators.toINI { } {
-            wasabi = {
-              type = "s3";
-              provider = "Wasabi";
-              access_key_id = config.home-manager.users.rtucek.sops.placeholder.rclone_wa_access_key_id;
-              secret_access_key = config.home-manager.users.rtucek.sops.placeholder.rclone_wa_secret_access_key;
-              endpoint = "s3.eu-central-1.wasabisys.com";
-              acl = "private";
-            };
-          };
-        };
         wactlConf = {
           path = "${config.home-manager.users.rtucek.home.homeDirectory}/.config/wactl/wactl.yaml";
           file = (pkgs.formats.yaml { }).generate "" {
