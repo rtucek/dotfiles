@@ -165,40 +165,14 @@ in
         ) secretDefs.${name}.templates)
       ) { } (builtins.attrNames enabledSecrets);
 
-      systemd.services = lib.mapAttrs' (
-        name: secretCfg:
-        let
-          auditKey = "secret_${name}";
-          auditedPaths = [
-            config.home-manager.users.rtucek.sops.secrets.${name}.path
-          ]
-          ++ map (templateDef: templateDef.path) (builtins.attrValues secretDefs.${name}.templates);
-          ruleLines = lib.concatMap (p: [
-            "-a always,exit -F arch=b64 -F path=${p} -F perm=rwa -F key=${auditKey}"
-            "-a always,exit -F arch=b32 -F path=${p} -F perm=rwa -F key=${auditKey}"
-          ]) auditedPaths;
-          auditrules = pkgs.writeTextFile {
-            name = "audit-home-secret-${name}.rules";
-            text = lib.concatLines ([ "-D -k ${auditKey}" ] ++ ruleLines);
-          };
-        in
-        {
-          name = "audit-rules-nixos-home-secret-${name}";
-          value = {
-            description = "Load Audit Rules for secret `${name}` after LVM mount";
-            wantedBy = [ "home.mount" ];
-            after = [ "home.mount" ];
-            serviceConfig = {
-              Type = "oneshot";
-              RemainAfterExit = true;
-              ExecStart = "${pkgs.audit}/bin/auditctl -R ${auditrules}";
-              # Ensure cleanup.
-              # In particular, this applies to scenarios, when the secret gets disabled and the
-              # secret is removed.
-              ExecStop = "${pkgs.audit}/bin/auditctl -D -k ${auditKey}";
-            };
-          };
-        }
-      ) (lib.filterAttrs (_: secretCfg: secretCfg.auditAccess) enabledSecrets);
+      # One named rule set per audited secret, via the shared API in `audit.nix`. Covers the
+      # secret's own decrypted path plus every template it feeds (see `secretDefs` above).
+      rtucek.audit.rule = lib.mapAttrs' (name: secretCfg: {
+        name = "secret_${name}";
+        value.paths = [
+          config.home-manager.users.rtucek.sops.secrets.${name}.path
+        ]
+        ++ map (templateDef: templateDef.path) (builtins.attrValues secretDefs.${name}.templates);
+      }) (lib.filterAttrs (_: secretCfg: secretCfg.auditAccess) enabledSecrets);
     };
 }
