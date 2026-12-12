@@ -30,5 +30,13 @@ in
       enable = true;
       pkiBundle = "/var/lib/sbctl";
     };
+
+    # Secure Boot signing keys. Not under /home, available from early boot, so this merges
+    # straight into `security.audit.rules` (see `system/core/security/audit.nix`) rather than
+    # the home.mount-triggered `rtucek.audit.rule` module.
+    security.audit.rules = lib.concatMap (v: [
+      "-a always,exit -F arch=b64 -F dir=${v} -F perm=rwa -F key=sbctl_keys"
+      "-a always,exit -F arch=b32 -F dir=${v} -F perm=rwa -F key=sbctl_keys"
+    ]) [ "${config.boot.lanzaboote.pkiBundle}/keys" ];
   };
 }

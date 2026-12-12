@@ -100,6 +100,11 @@ in
           "/run/secrets-for-users.d"
         ];
       };
+
+      # `~/.ssh/authorized_keys` doesn't exist today, so a `path` watch on it can't be added, there's
+      # no inode to pin at rule-load time. A `dir` watch on the parent catches it the moment it's
+      # created, and incidentally covers the id_ed25519[.pub] paths `secrets.nix` already watches too.
+      ssh-dir.dirs = [ "/home/rtucek/.ssh" ];
     };
   };
 }
