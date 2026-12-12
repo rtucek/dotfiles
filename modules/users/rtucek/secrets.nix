@@ -51,6 +51,20 @@ let
         };
       };
     };
+
+    do_token = {
+      path = null;
+      templates = {
+        doConf = {
+          path = "${homeDirectory}/.config/doctl/config.yaml";
+          file =
+            do_token:
+            (pkgs.formats.yaml { }).generate "" {
+              access-token = do_token;
+            };
+        };
+      };
+    };
   };
 
   secretNames = builtins.attrNames secretDefs;
