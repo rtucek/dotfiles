@@ -42,6 +42,12 @@
         staging_wasabi_bucket = {
           key = "wasabi/stag_bucket";
         };
+        wc_prod_wasabi_bucket = {
+          key = "wasabi/wc_prod_bucket";
+        };
+        wc_staging_wasabi_bucket = {
+          key = "wasabi/wc_stag_bucket";
+        };
       };
       templates = {
         nixConf = {
@@ -122,6 +128,20 @@
                   path = "postgres";
                   clickhousePath = "clickhouse/staging/daily";
                   databases = [ "dbm7ga26fsftq0" ];
+                };
+                wc-prod = {
+                  remote = "wasabi-wc-prod";
+                  bucket = config.home-manager.users.rtucek.sops.placeholder.wc_prod_wasabi_bucket;
+                  path = "postgres";
+                  clickhousePath = "clickhouse/prod/daily";
+                  databases = [ "wamd" ];
+                };
+                wc-staging = {
+                  remote = "wasabi-wc-stag";
+                  bucket = config.home-manager.users.rtucek.sops.placeholder.wc_staging_wasabi_bucket;
+                  path = "postgres";
+                  clickhousePath = "clickhouse/staging/daily";
+                  databases = [ "wamd" ];
                 };
               };
             };
