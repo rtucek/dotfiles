@@ -5,18 +5,15 @@
   ...
 }:
 {
+  rtucek.secret = {
+    ssh_private_key.sopsKey = "ssh/private_key";
+    ssh_public_key.sopsKey = "ssh/public_key";
+    gh_token.sopsKey = "gh_token";
+  };
+
   home-manager.users.rtucek = {
     sops = {
       secrets = {
-        ssh_private_key = {
-          key = "ssh/private_key";
-          path = "${config.home-manager.users.rtucek.home.homeDirectory}/.ssh/id_ed25519";
-        };
-        ssh_public_key = {
-          key = "ssh/public_key";
-          path = "${config.home-manager.users.rtucek.home.homeDirectory}/.ssh/id_ed25519.pub";
-        };
-        gh_token = { };
         do_token = { };
         rclone_wa_access_key_id = {
           key = "rclone/wa/access_key_id";
