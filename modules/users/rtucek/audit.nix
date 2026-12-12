@@ -34,14 +34,29 @@ let
           underneath (e.g. sops-nix's per-generation secrets directories) without needing a reload.
         '';
       };
+
+      perm = lib.mkOption {
+        type = lib.types.str;
+        default = "rwa";
+        description = ''
+          The `auditctl -F perm=` value applied to every path/dir in this rule set.
+
+          `a` (attribute) matches a pure metadata read (e.g. `stat`/`fstatat`) - not just an actual
+          attribute change. That makes it noisy for files that get stat'd routinely by unrelated
+          software (e.g. `/etc/passwd` by anything doing UID-to-username lookups such as top, htop
+          btop and friends).
+
+          Narrow to `"w"` for a world-readable file where only writes are worth catching.
+        '';
+      };
     };
   };
 
   mkLines =
-    field: auditKey: values:
+    field: auditKey: perm: values:
     lib.concatMap (v: [
-      "-a always,exit -F arch=b64 -F ${field}=${v} -F perm=rwa -F key=${auditKey}"
-      "-a always,exit -F arch=b32 -F ${field}=${v} -F perm=rwa -F key=${auditKey}"
+      "-a always,exit -F arch=b64 -F ${field}=${v} -F perm=${perm} -F key=${auditKey}"
+      "-a always,exit -F arch=b32 -F ${field}=${v} -F perm=${perm} -F key=${auditKey}"
     ]) values;
 in
 {
@@ -77,7 +92,9 @@ in
       name: ruleCfg:
       let
         auditKey = name;
-        ruleLines = mkLines "path" auditKey ruleCfg.paths ++ mkLines "dir" auditKey ruleCfg.dirs;
+        ruleLines =
+          mkLines "path" auditKey ruleCfg.perm ruleCfg.paths
+          ++ mkLines "dir" auditKey ruleCfg.perm ruleCfg.dirs;
         auditrules = pkgs.writeTextFile {
           name = "audit-home-${name}.rules";
           text = lib.concatLines ([ "-D -k ${auditKey}" ] ++ ruleLines);
