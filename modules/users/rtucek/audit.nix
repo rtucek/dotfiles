@@ -82,6 +82,21 @@ in
           name = "audit-home-${name}.rules";
           text = lib.concatLines ([ "-D -k ${auditKey}" ] ++ ruleLines);
         };
+        # sops-nix unit is not ordered against `triggerUnit`:
+        # - `sops-install-secrets.service` is only ordered against `local-fs.target`.
+        # - `sops-install-secrets-for-users.service` isn't ordered against a mount at all, it's
+        #   `WantedBy=systemd-sysusers.service`.
+        #
+        # Without this, our rule set can start before sops-nix has actually deployed the secrets
+        # it's supposed to watch, causing `auditctl` to fail on a path that doesn't exist yet (with
+        # emphasis on "yet").
+        sopsAfter =
+          if ruleCfg.triggerUnit == "home.mount" then
+            [ "sops-install-secrets-for-users.service" ]
+          else if ruleCfg.triggerUnit == "-.mount" then
+            [ "sops-install-secrets.service" ]
+          else
+            [ ];
       in
       {
         name = "audit-rules-nixos-home-${name}";
@@ -98,7 +113,8 @@ in
           after = [
             ruleCfg.triggerUnit
             "audit-rules-nixos.service"
-          ];
+          ]
+          ++ sopsAfter;
           wants = [ "audit-rules-nixos.service" ];
           partOf = [ "audit-rules-nixos.service" ];
           serviceConfig = {
