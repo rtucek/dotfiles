@@ -47,7 +47,39 @@ jobs:
             nix-fast-build \
               --flake .#nixosConfigurations \
               --select 'configs: builtins.mapAttrs (_: cfg: cfg.config.system.build.toplevel) configs' \
-              --skip-cached
+              --skip-cached \
+              --result-file result.json \
+              --result-format json
+      # nix-fast-build aggregates each host's build log into a 10000-line ring buffer and only
+      # shows that.
+      #
+      # On a big closure (like linking-spam), the real error can rotate out before the failure is
+      # even printed. Its result file's drvPath is the top-level system derivation, which nix
+      # never actually attempted.
+      #
+      # Rebuilding the failed host(s) directly bypasses nix-fast-build's renderer entirely: nix's
+      # own unbuffered stderr names the real failing derivation and the store is already warm
+      # from the first attempt.
+      - name: Diagnose failed host build(s)
+        if: failure()
+        uses: workflow/nix-shell-action@v4.0.0
+        with:
+          flakes-from-devshell: true
+          script: |
+            if [ ! -f result.json ]; then
+              echo "No result.json; nix-fast-build failed before producing one."
+              exit 0
+            fi
+            failed=$(jq -r '.results[] | select(.type == "BUILD" and .success == false) | .attr' result.json)
+            if [ -z "$failed" ]; then
+              echo "No failed BUILD attribute recorded in result.json."
+              exit 0
+            fi
+            for host in $failed; do
+              echo "::group::nix build $host (direct, unbuffered)"
+              nix build ".#nixosConfigurations.$host.config.system.build.toplevel" --keep-going -L || true
+              echo "::endgroup::"
+            done
   lint:
     name: Nix lint
     runs-on: ubuntu-latest
