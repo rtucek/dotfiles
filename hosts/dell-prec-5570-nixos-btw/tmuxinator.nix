@@ -12,6 +12,9 @@ let
     (lib.nameValuePair "wa-partner-portal" "~/projects/wa-partner-portal")
     (lib.nameValuePair "wa-tools" "~/projects/wa-tools")
     (lib.nameValuePair "wactl" "~/projects/wactl")
+    (lib.nameValuePair "wse-base" "~/projects/wse-base")
+    (lib.nameValuePair "wse-base-spring" "~/projects/wse-base-spring")
+    (lib.nameValuePair "wse-base-spring-jpa" "~/projects/wse-base-spring-jpa")
     (lib.nameValuePair "wse-pi" "~/projects/wse-pi")
     (lib.nameValuePair "wse-web-site" "~/projects/wse-web-site")
   ];
