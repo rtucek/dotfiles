@@ -37,15 +37,17 @@ jobs:
           extra_nix_config: |
             auto-optimise-store = true
             access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
-            experimental-features = nix-command flakes
       - uses: Mic92/hestia@v3
         with:
           upstream-cache-filter: true
-      - run: |
-          nix run github:Mic92/nix-fast-build -- \
-            --flake .#nixosConfigurations \
-            --select 'configs: builtins.mapAttrs (_: cfg: cfg.config.system.build.toplevel) configs' \
-            --skip-cached
+      - uses: workflow/nix-shell-action@v4.0.0
+        with:
+          flakes-from-devshell: true
+          script: |
+            nix-fast-build \
+              --flake .#nixosConfigurations \
+              --select 'configs: builtins.mapAttrs (_: cfg: cfg.config.system.build.toplevel) configs' \
+              --skip-cached
   lint:
     name: Nix lint
     runs-on: ubuntu-latest

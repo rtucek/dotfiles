@@ -51,6 +51,7 @@
             packages = [
               pkgs.nil
               pkgs.nixfmt-tree
+              pkgs.nix-fast-build
               pkgs.git
             ];
           };
