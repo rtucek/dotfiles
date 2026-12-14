@@ -37,6 +37,8 @@ in
             ];
           };
 
+          attribution = false;
+
           hooks = {
             UserPromptSubmit = [
               {

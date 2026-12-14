@@ -66,9 +66,9 @@ def main():
         return
 
     counts = Counter(category for _, category, _, _ in rows)
-    summary = " · ".join(f"{counts[c]} {c}" for c in LABELS if c in counts)
+    summary = ", ".join(f"{counts[c]} {c}" for c in LABELS if c in counts)
     entry_word = "entry" if len(rows) == 1 else "entries"
-    print(f"_{len(rows)} {entry_word} — {summary}_\n")
+    print(f"_{len(rows)} {entry_word}: {summary}_\n")
 
     by_date = OrderedDict()
     for ts, category, quote, correction in rows:
@@ -79,7 +79,7 @@ def main():
         print(f"## {date}\n")
         for time, category, quote, correction in by_date[date]:
             label = LABELS.get(category, category)
-            print(f"### {time[:5]} — {label}\n")
+            print(f"### {time[:5]} - {label}\n")
             print(f"> {quote}\n")
             print(f"**Fix:** {correction}\n")
 
