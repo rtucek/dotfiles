@@ -645,7 +645,7 @@
             {
               _args = [
                 "Print"
-                (mkLuaInline "hl.dsp.exec_cmd('${grimblast} --notify save area \"$(${xdg-user-dirs} PICTURES)/$(${date} --utc \\'+%F_%H.%M.%S\\').png')")
+                (mkLuaInline "hl.dsp.exec_cmd('${grimblast} --notify save area \"$(${xdg-user-dirs} PICTURES)/$(${date} --utc \\'+%F_%H.%M.%S\\').png\"')")
                 { locked = true; }
               ];
             }
@@ -659,7 +659,7 @@
             {
               _args = [
                 "CTRL + Print"
-                (mkLuaInline "hl.dsp.exec_cmd('${grimblast} --notify save active \"$(${xdg-user-dirs} PICTURES)/$(${date} --utc \\'+%F_%H.%M.%S\\').png')")
+                (mkLuaInline "hl.dsp.exec_cmd('${grimblast} --notify save active \"$(${xdg-user-dirs} PICTURES)/$(${date} --utc \\'+%F_%H.%M.%S\\').png\"')")
                 { locked = true; }
               ];
             }
