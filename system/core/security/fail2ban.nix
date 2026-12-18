@@ -1,11 +1,18 @@
 { config, lib, ... }:
 {
-  # The portscan jail below feeds on these log lines. NixOS turned this off by default in 26.05
-  # (see the 26.05 release notes): on internet-facing hosts the volume can rotate dmesg quickly.
+  # The portscan jail below feeds on these log lines. NixOS 26.05 turned them off by default [^1]:
+  # > The `networking.firewall.logRefusedConnections` option now defaults to `false`. Logging of
+  # > refused or dropped incoming connections can generate a very high volume of kernel log messages
+  # > on internet-facing systems, causing the kernel ring buffer (dmesg) to rotate quickly and
+  # > potentially discard more relevant diagnostic information.
+  #
+  # [^1]: https://github.com/NixOS/nixpkgs/blob/66c57d8321982360dbdfea29dc7815778ae28b97/nixos/doc/manual/release-notes/rl-2605.section.md?plain=1#L497-L501
   networking.firewall.logRefusedConnections = true;
 
-  # Upstream's restartTriggers only cover fail2ban.local, jail.local and paths-nixos.conf. Without
-  # this, a changed custom filter keeps running with its old regex until a manual restart.
+  # Upstream's restartTriggers only cover fail2ban.local, jail.local and paths-nixos.conf [^1].
+  # Without this, a changed custom filter keeps running with its old regex until a manual restart.
+  #
+  # [^1]: https://github.com/NixOS/nixpkgs/blob/66c57d8321982360dbdfea29dc7815778ae28b97/nixos/modules/services/security/fail2ban.nix#L379-L383
   systemd.services.fail2ban.restartTriggers =
     let
       jailsWithFilter = lib.filterAttrs (
