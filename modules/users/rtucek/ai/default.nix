@@ -114,6 +114,7 @@ in
         };
 
         rules = {
+          code-formatting = ./code-formatting.md;
           engagement = ./engagement.md;
           source-citation = ./source-citation.md;
           english-mistake-log = ./english-mistake-log.md;
