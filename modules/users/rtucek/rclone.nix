@@ -49,8 +49,8 @@ in
     };
 
     # One shared key for the whole module, not one per remote: there's nothing to gain from
-    # splitting (the audit event's own `path=` field already identifies what moved, the key is
-    # just a grouping label), and it matches how `secrets.nix` already groups a secret with every
+    # splitting. The audit event's own `path=` field already identifies what moved and the key is
+    # just a grouping label. It also matches how `secrets.nix` already groups a secret with every
     # template it feeds under one key/one unit.
     rtucek.audit.rule.rclone = {
       triggerUnit = "home.mount";

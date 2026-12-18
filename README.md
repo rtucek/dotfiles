@@ -266,8 +266,8 @@ First, create the keys, which will be enrolled:
 
 ```bash
 # Unless already present, install sbctl. Note that `sudo` won't see packages
-# installed into your own shell's `PATH`, so generate the keys through the
-# same `nix-shell` invocation instead of a separate `sudo sbctl ...` call:
+# installed into your own shell's `PATH`. Generate the keys through the same
+# `nix-shell` invocation instead of a separate `sudo sbctl ...` call:
 sudo nix-shell -p sbctl --run "sbctl create-keys"
 ```
 

@@ -14,7 +14,7 @@
       };
     };
 
-    # ruff's own LSP implements formatting, so no none-ls source is needed
+    # ruff's own LSP implements formatting. No none-ls source needed.
     plugins.lsp-format.lspServersToEnable = [
       "ruff"
     ];

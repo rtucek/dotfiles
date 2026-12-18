@@ -68,13 +68,13 @@ in
                   {
                     # Mechanical check (not just a nudge)
                     #
-                    # writing-style.md violations land in text Claude produces, so unlike the
-                    # mistake-log reminder above, this is actually checkable by script. Scoped to
-                    # *.md only for now.
+                    # Unlike the mistake-log reminder above, writing-style.md violations land in
+                    # text Claude produces. That makes them checkable by script. Scoped to *.md
+                    # only for now.
                     #
                     # Warns via additionalContext rather than blocking: a hard gate would yield
-                    # false-positive on legitimate quoted/historical prose (e.g. a KB article
-                    # discussing typography, or verbatim third-party text).
+                    # false positives on legitimate quoted/historical prose (e.g. a KB article
+                    # discussing typography or verbatim third-party text).
                     type = "command";
                     command = "$HOME/.claude/hooks/check-writing-style";
                   }
@@ -107,7 +107,7 @@ in
 
             [[ -n "$hits" ]] || exit 0
 
-            context=$(printf 'writing-style.md check on %s found non-ASCII punctuation outside code fences (em/en dash, arrow, bullet, or curly quote):\n%s\nIf this is not inside quoted/verbatim text, rewrite with plain keyboard punctuation.' "$file_path" "$hits")
+            context=$(printf 'writing-style.md check on %s found non-ASCII punctuation outside code fences (em/en dash, arrow, bullet or curly quote):\n%s\nIf this is not inside quoted/verbatim text, rewrite with plain keyboard punctuation.' "$file_path" "$hits")
 
             jq -n --arg ctx "$context" '{hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: $ctx}}'
           '';

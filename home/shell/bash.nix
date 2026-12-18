@@ -34,10 +34,9 @@ in
       #  "${config.home.homeDirectory}/go/bin"
       # ];
       # ```
-      # ... but unfortunately, this doesn't work for reasons, outlined in
+      # ... but unfortunately, this doesn't work for reasons outlined in
       # https://github.com/nix-community/home-manager/issues/4969 and
-      # https://github.com/nix-community/home-manager/issues/4559, so we're using this workaround
-      # below \o/
+      # https://github.com/nix-community/home-manager/issues/4559. Hence the workaround below \o/
       if [[ ":$PATH:" != *":$HOME/go/bin:"* ]]; then
         export PATH="$PATH:$HOME/go/bin"
       fi

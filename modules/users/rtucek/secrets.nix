@@ -69,9 +69,8 @@ let
 
   secretNames = builtins.attrNames secretDefs;
 
-  # Captured before the submodule function below shadows `config` with the submodule's own
-  # (per-secret) config, so `sopsFile`'s default can still reach the top-level
-  # `rtucek.secret.defaultSopsFile`.
+  # Lets `sopsFile`'s default reach the top-level `rtucek.secret.defaultSopsFile`. The submodule
+  # function below shadows `config` with the submodule's own (per-secret) config.
   topLevelConfig = config;
 
   secretSubmodule = lib.types.submodule (
