@@ -13,7 +13,7 @@ from `writing-style` apply on top.
   and cite the source with a markdown-style footnote: `[^1]` after the
   quote's intro and `[^1]: <source>` at the end of the same comment block.
   Footnote numbering restarts in every comment block.
-- Verbatim pastes (log lines, stack traces, command output) stay
+- Verbatim pastes (log lines, links, stack traces, command output) stay
   unwrapped inside a fence tagged `text`. Always tag the fence: rustdoc
   compiles an untagged fence in a doc comment as a Rust doctest.
 

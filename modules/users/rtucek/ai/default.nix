@@ -47,8 +47,8 @@ in
                     # Fires on every user turn and some Claude-initiated ones (such as after
                     # compaction, which should be no-op there).
                     #
-                    # Reinforces english-mistake-log.md with a fresh per-turn nudge, since that rule
-                    # has no natural trigger in Claude's own response-composition the way citation
+                    # Reinforces english-mistake-log.md with a fresh per-turn nudge. That rule has
+                    # no natural trigger in Claude's own response-composition the way citation
                     # and/or engagement rules do. It was found to be the rule most often silently
                     # skipped in long sessions.
                     #
