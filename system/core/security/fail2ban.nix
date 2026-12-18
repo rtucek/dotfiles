@@ -1,5 +1,21 @@
-{ ... }:
+{ config, lib, ... }:
 {
+  # The portscan jail below feeds on these log lines. NixOS turned this off by default in 26.05
+  # (see the 26.05 release notes): on internet-facing hosts the volume can rotate dmesg quickly.
+  networking.firewall.logRefusedConnections = true;
+
+  # Upstream's restartTriggers only cover fail2ban.local, jail.local and paths-nixos.conf. Without
+  # this, a changed custom filter keeps running with its old regex until a manual restart.
+  systemd.services.fail2ban.restartTriggers =
+    let
+      jailsWithFilter = lib.filterAttrs (
+        _: jail: lib.isAttrs jail && jail.filter != null
+      ) config.services.fail2ban.jails;
+    in
+    lib.mapAttrsToList (
+      name: _: config.environment.etc."fail2ban/filter.d/${name}.conf".source
+    ) jailsWithFilter;
+
   # Jails for deliberately exposed Docker containers go next to those services.
   # Match with `journalmatch = "CONTAINER_NAME=<name>"` (Docker logs to journald
   # on NixOS) and add `chain_hook=prerouting` to the action. Published ports are
@@ -28,8 +44,8 @@
         findtime = "10m";
       };
 
-      # Port scanners, detected via the SYNs the NixOS firewall refused and logged
-      # (`networking.firewall.logRefusedConnections = true` by default).
+      # Port scanners, detected via the SYNs the NixOS firewall refused and logged (see
+      # `networking.firewall.logRefusedConnections` above).
       #
       # A bare SYN may carry a spoofed source address, allowing an attacker to get any IP banned,
       # e.g. a public DNS resolver (1.1.1.1, 8.8.8.8 and friends).
@@ -42,7 +58,8 @@
       # conntrack runs at priority -200 and `ct state` is set by the time this chain runs at -1.
       portscan = {
         filter.Definition = {
-          failregex = "^refused connection: .* SRC=<ADDR>";
+          # Not anchored with `^`: the systemd backend hands the filter `<host> kernel: <message>`.
+          failregex = "refused connection: .* SRC=<ADDR>";
           journalmatch = "_TRANSPORT=kernel";
         };
         settings = {
