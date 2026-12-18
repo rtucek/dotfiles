@@ -24,6 +24,9 @@ content:
 - Link to the exact spot: line anchors (`#L36-L43`) and a commit SHA
   instead of a branch name. That way the link keeps showing the cited
   lines.
+- The cited spot has to state the claim itself, not just touch on it.
+  An option's default comes from the option definition, not from code
+  that reads the option.
 - Fall back to the exact command only when no URL shows the same thing,
   e.g. database queries, endpoints needing auth headers or API output
   with no web page equivalent.
