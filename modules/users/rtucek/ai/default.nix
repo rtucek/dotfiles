@@ -7,8 +7,8 @@
 let
   cfg = config.rtucek.ai;
 
-  claudeMistakesReport = import ./claude-mistakes-report.nix { inherit pkgs; };
-  claudeLogMistake = import ./claude-log-mistake.nix { inherit pkgs; };
+  claudeMistakesReport = import ./bin/claude-mistakes-report.nix { inherit pkgs; };
+  claudeLogMistake = import ./bin/claude-log-mistake.nix { inherit pkgs; };
 in
 {
   options.rtucek.ai = {
