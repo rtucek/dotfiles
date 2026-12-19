@@ -17,7 +17,7 @@
   };
 
   environment.systemPackages = [
-    # In any case, install openssh anyways, since we'll need the ssh client.
+    # Install openssh in any case: we need the ssh client.
     pkgs.openssh
   ];
 }

@@ -102,5 +102,15 @@
       # Set language for spell check
       spelllang = "en_us";
     };
+
+    autoCmd = [
+      {
+        # Guides for the commit subject's 50 character limit and the body's `textwidth` (72 via
+        # editorconfig). Treesitter's gitcommit highlighting has no overflow marker for the subject.
+        event = "FileType";
+        pattern = "gitcommit";
+        command = "setlocal colorcolumn=51,+1";
+      }
+    ];
   };
 }

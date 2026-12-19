@@ -30,7 +30,7 @@ let
         default = [ ];
         description = ''
           Directories to audit recursively. Unlike `paths`, a `dir` watch isn't pinned to a specific
-          inode resolved at rule-load time, so it keeps working across generations of whatever's
+          inode resolved at rule-load time. It keeps working across generations of whatever's
           underneath (e.g. sops-nix's per-generation secrets directories) without needing a reload.
         '';
       };
@@ -81,8 +81,8 @@ in
     default = { };
     description = ''
       Named sets of auditd watches. Each name gets its own systemd oneshot unit (`wantedBy`/`after`
-      on `triggerUnit`) that loads its rules under an audit key unique to that name, and cleanly
-      evicts them via `ExecStop` when the unit disappears (the whole entry removed, or emptied out
+      on `triggerUnit`) that loads its rules under an audit key unique to that name. The unit
+      cleanly evicts them via `ExecStop` when it disappears (the whole entry removed or emptied out
       to no paths/dirs).
     '';
   };
@@ -148,10 +148,10 @@ in
           # `gh_token`) isn't guaranteed to exist yet - in particular, in case of sops-nix
           # templates:
           #
-          # For tempaltes, the materialization happens in a systemd *user* unit (`sops-nix.service`
+          # For templates, the materialization happens in a systemd *user* unit (`sops-nix.service`
           # inside `user@<uid>.service`'s own instance), gated on that user's session actually
           # starting. A system unit has no way to order against a unit living inside a different
-          # manager instance, so `After=`/`Wants=` can't close this gap.
+          # manager instance. `After=`/`Wants=` can't close this gap.
           #
           # Retrying instead sidesteps needing to know when (or whether) that happens.
           # The sops-nix maintainer recommends the same pattern for this exact class of problem.

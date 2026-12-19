@@ -8,6 +8,6 @@ nix-fast-build \
 	--select 'configs: builtins.mapAttrs (_: cfg: cfg.config.system.build.toplevel) configs' \
 	--skip-cached
 
-# Still rebuild the "classical" way, so we can diff what has changed
+# Still rebuild the "classical" way. nvd needs ./result to diff what has changed.
 nixos-rebuild build --flake .
 nvd diff /run/current-system ./result

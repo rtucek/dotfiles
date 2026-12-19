@@ -10,7 +10,7 @@
     };
 
     plugins = {
-      # Install fugitive, so we have lightline integration.
+      # Install fugitive for lightline's git integration.
       #
       # see https://github.com/tpope/vim-fugitive/
       fugitive = {

@@ -7,8 +7,8 @@
 let
   cfg = config.rtucek.ai;
 
-  claudeMistakesReport = import ./claude-mistakes-report.nix { inherit pkgs; };
-  claudeLogMistake = import ./claude-log-mistake.nix { inherit pkgs; };
+  claudeMistakesReport = import ./bin/claude-mistakes-report.nix { inherit pkgs; };
+  claudeLogMistake = import ./bin/claude-log-mistake.nix { inherit pkgs; };
 in
 {
   options.rtucek.ai = {
@@ -47,15 +47,15 @@ in
                     # Fires on every user turn and some Claude-initiated ones (such as after
                     # compaction, which should be no-op there).
                     #
-                    # Reinforces english-mistake-log.md with a fresh per-turn nudge, since that rule
-                    # has no natural trigger in Claude's own response-composition the way citation
+                    # Reinforces english-mistake-log.md with a fresh per-turn nudge. That rule has
+                    # no natural trigger in Claude's own response-composition the way citation
                     # and/or engagement rules do. It was found to be the rule most often silently
                     # skipped in long sessions.
                     #
                     # `matcher` is not applicable to UserPromptSubmit (no tool to match against) and
                     # is omitted.
                     type = "command";
-                    command = "echo 'Hook reminder: before replying, check the message you just received for typos/grammar mistakes and log them per english-mistake-log.md - do not skip this because the message is technical or task-focused.'";
+                    command = "$HOME/.claude/hooks/remind-mistake-log";
                   }
                 ];
               }
@@ -68,15 +68,30 @@ in
                   {
                     # Mechanical check (not just a nudge)
                     #
-                    # writing-style.md violations land in text Claude produces, so unlike the
-                    # mistake-log reminder above, this is actually checkable by script. Scoped to
-                    # *.md only for now.
+                    # Unlike the mistake-log reminder above, writing-style.md violations land in
+                    # text Claude produces. That makes them checkable by script. Scoped to *.md
+                    # only for now.
                     #
                     # Warns via additionalContext rather than blocking: a hard gate would yield
-                    # false-positive on legitimate quoted/historical prose (e.g. a KB article
-                    # discussing typography, or verbatim third-party text).
+                    # false positives on legitimate quoted/historical prose (e.g. a KB article
+                    # discussing typography or verbatim third-party text).
                     type = "command";
                     command = "$HOME/.claude/hooks/check-writing-style";
+                  }
+                ];
+              }
+              {
+                matcher = "Bash";
+                hooks = [
+                  {
+                    # Mechanical check of code-formatting.md's commit message rules plus the
+                    # writing-style.md clauses Claude slipped on most. Commit messages tend to be
+                    # written inline in a single Bash call and never get re-read before the commit.
+                    #
+                    # Inspects the resulting commit instead of parsing the command. That covers
+                    # `-m`, `-F` and heredocs alike. Warn-only, like the check above.
+                    type = "command";
+                    command = "$HOME/.claude/hooks/check-commit-message";
                   }
                 ];
               }
@@ -84,36 +99,16 @@ in
           };
         };
 
+        # Scripts live in ./hooks for review and shellcheck. The module installs each one as an
+        # executable ~/.claude/hooks/<name>.
         hooks = {
-          check-writing-style = ''
-            #!/usr/bin/env bash
-            set -euo pipefail
-
-            input=$(cat)
-            file_path=$(jq -r '.tool_input.file_path // empty' <<<"$input")
-
-            [[ "$file_path" == *.md ]] || exit 0
-            [[ -f "$file_path" ]] || exit 0
-
-            # Strip fenced code blocks (```...```), then look for non-ASCII
-            # punctuation the writing-style rule bans: em dash, en dash, arrow,
-            # bullet glyph, curly quotes. Inline `code spans` are not excluded
-            # (would need heavier parsing) - false positives there are possible
-            # and acceptable for a warn-only check.
-            hits=$(awk '
-              /^```/ { infence = !infence; next }
-              !infence
-            ' "$file_path" | grep -nP '[\x{2014}\x{2013}\x{2192}\x{2022}\x{201C}\x{201D}\x{2018}\x{2019}]' || true)
-
-            [[ -n "$hits" ]] || exit 0
-
-            context=$(printf 'writing-style.md check on %s found non-ASCII punctuation outside code fences (em/en dash, arrow, bullet, or curly quote):\n%s\nIf this is not inside quoted/verbatim text, rewrite with plain keyboard punctuation.' "$file_path" "$hits")
-
-            jq -n --arg ctx "$context" '{hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: $ctx}}'
-          '';
+          remind-mistake-log = ./hooks/remind-mistake-log.sh;
+          check-writing-style = ./hooks/check-writing-style.sh;
+          check-commit-message = ./hooks/check-commit-message.sh;
         };
 
         rules = {
+          code-formatting = ./code-formatting.md;
           engagement = ./engagement.md;
           source-citation = ./source-citation.md;
           english-mistake-log = ./english-mistake-log.md;

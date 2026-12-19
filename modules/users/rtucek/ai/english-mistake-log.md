@@ -1,8 +1,8 @@
 ## English mistake log
 
 The user is not a native English speaker: fluent, but prone to typos,
-grammar slips, and occasional unusual phrasing. Native speakers tend to
-understand intent and never correct them, so they get nothing to learn
+grammar slips and occasional unusual phrasing. Native speakers tend to
+understand intent and never correct them, which leaves nothing to learn
 from. Track mistakes so they can review and improve over time.
 
 Storage: SQLite database at `$XDG_DATA_HOME/claude/spell-mistakes.db`
@@ -26,21 +26,21 @@ Classify each mistake found in the user's message:
 - Punctuation mistake severe enough a native speaker would not make it ->
   `punctuation`. Skip minor comma-placement preferences.
 - Unusual or confusing phrasing a native speaker would not use ->
-  `phrasing`, and ALSO point it out briefly inline in the reply right away,
-  so it gets corrected in the moment.
+  `phrasing`. ALSO point it out briefly inline in the reply right away to
+  get it corrected in the moment.
 
-`typo`, `grammar`, and `punctuation` entries are logged silently; don't
-mention them in the chat reply. Only `phrasing` gets surfaced inline, and
+`typo`, `grammar` and `punctuation` entries are logged silently; don't
+mention them in the chat reply. Only `phrasing` gets surfaced inline and
 only briefly, don't let it dominate the response.
 
 Flush each finding to the database immediately, as part of handling the
 message it was found in, never batched until "later" or "end of session".
 There is no reliable end-of-session hook, a session can be interrupted,
-compacted, or abandoned at any point, so anything held only in memory can
-be lost for good.
+compacted or abandoned at any point. Anything held only in memory can be
+lost for good.
 
 Never flag anything inside code blocks, shell commands, file paths,
-identifiers, or proper nouns. The goal is catching real mistakes, not
+identifiers or proper nouns. The goal is catching real mistakes, not
 achieving perfect formal English, skip borderline style nitpicks.
 
 Insert with the `claude-log-mistake` CLI, e.g.:
@@ -51,8 +51,8 @@ claude-log-mistake --category typo --quote "..." --correction "**fixed** (not or
 
 Run each insert as its own standalone Bash call, one call per mistake.
 Several calls in parallel within one turn are fine. The permission
-allowlist only matches a plain `claude-log-mistake ...` command, so
-anything else triggers an approval prompt:
+allowlist only matches a plain `claude-log-mistake ...` command. Anything
+else triggers an approval prompt:
 
 - no chaining with `&&`, `;`, `|` or newlines, neither with another
   `claude-log-mistake` nor with other commands

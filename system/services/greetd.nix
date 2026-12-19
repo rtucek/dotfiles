@@ -3,10 +3,10 @@ let
   # programs.hyprland.withUWSM still ships the plain hyprland.desktop next to hyprland-uwsm.desktop.
   #
   # The plain session never reaches graphical-session.target (HM's systemd integration is off in
-  # favor of UWSM), so it would come up without waybar, hypridle, etc.
+  # favor of UWSM). It would come up without waybar, hypridle, etc.
   #
   # ReGreet takes the first session file of a given name along XDG_DATA_DIRS and skips it if
-  # Hidden=true, so shadow it.
+  # Hidden=true. Shadowing it with a hidden copy removes it from the session list.
   hiddenSessions = pkgs.writeTextDir "share/wayland-sessions/hyprland.desktop" ''
     [Desktop Entry]
     Type=Application

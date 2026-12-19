@@ -185,7 +185,7 @@
           };
         }
 
-        ## Leave commented out for now, since it does not work with sudo-rs
+        ## Leave commented out for now: it does not work with sudo-rs
         # {
         #   # Sudo write
         #   action = "w !sudo -S tee > /dev/null %";

@@ -15,6 +15,12 @@
         trim_trailing_whitespace = true;
       };
 
+      # Git commit bodies wrap at 72 (see https://cbea.ms/git-commit/). The subject's 50 character
+      # limit is per line and out of reach for editorconfig. nixvim shows a guide for it instead.
+      "{COMMIT_EDITMSG,MERGE_MSG}" = {
+        max_line_length = 72;
+      };
+
       "*.{css,scss,sass}" = {
         indent_size = 2;
         indent_style = "space";
