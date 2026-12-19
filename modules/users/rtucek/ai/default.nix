@@ -55,7 +55,7 @@ in
                     # `matcher` is not applicable to UserPromptSubmit (no tool to match against) and
                     # is omitted.
                     type = "command";
-                    command = "echo 'Hook reminder: before replying, check the message you just received for typos/grammar mistakes and log them per english-mistake-log.md - do not skip this because the message is technical or task-focused.'";
+                    command = "$HOME/.claude/hooks/remind-mistake-log";
                   }
                 ];
               }
@@ -99,74 +99,12 @@ in
           };
         };
 
+        # Scripts live in ./hooks for review and shellcheck. The module installs each one as an
+        # executable ~/.claude/hooks/<name>.
         hooks = {
-          check-writing-style = ''
-            #!/usr/bin/env bash
-            set -euo pipefail
-
-            input=$(cat)
-            file_path=$(jq -r '.tool_input.file_path // empty' <<<"$input")
-
-            [[ "$file_path" == *.md ]] || exit 0
-            [[ -f "$file_path" ]] || exit 0
-
-            # Strip fenced code blocks (```...```), then look for non-ASCII
-            # punctuation the writing-style rule bans: em dash, en dash, arrow,
-            # bullet glyph, curly quotes. Inline `code spans` are not excluded
-            # (would need heavier parsing) - false positives there are possible
-            # and acceptable for a warn-only check.
-            hits=$(awk '
-              /^```/ { infence = !infence; next }
-              !infence
-            ' "$file_path" | grep -nP '[\x{2014}\x{2013}\x{2192}\x{2022}\x{201C}\x{201D}\x{2018}\x{2019}]' || true)
-
-            [[ -n "$hits" ]] || exit 0
-
-            context=$(printf 'writing-style.md check on %s found non-ASCII punctuation outside code fences (em/en dash, arrow, bullet or curly quote):\n%s\nIf this is not inside quoted/verbatim text, rewrite with plain keyboard punctuation.' "$file_path" "$hits")
-
-            jq -n --arg ctx "$context" '{hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: $ctx}}'
-          '';
-
-          check-commit-message = ''
-            #!/usr/bin/env bash
-            set -euo pipefail
-
-            input=$(cat)
-            cmd=$(jq -r '.tool_input.command // empty' <<<"$input")
-            cwd=$(jq -r '.cwd // empty' <<<"$input")
-
-            grep -qE '(^|[^[:alnum:]_-])git([[:space:]]+-[^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*)?)*[[:space:]]+commit([[:space:]]|$)' <<<"$cmd" || exit 0
-
-            # The commit may have failed or been a no-op. Only look at HEAD when it was committed
-            # within the last minute, so an older commit doesn't get blamed.
-            committed=$(git -C "''${cwd:-.}" log -1 --format=%ct 2>/dev/null) || exit 0
-            (( $(date +%s) - committed <= 60 )) || exit 0
-
-            msg=$(git -C "''${cwd:-.}" log -1 --format=%B)
-
-            findings=$(awk '
-              NR == 1 {
-                if (length($0) > 50) printf "- subject is %d characters (max 50)\n", length($0)
-                if ($0 ~ /\.$/) print "- subject ends with a period"
-                next
-              }
-              NR == 2 && $0 != "" { print "- no blank line between subject and body" }
-              /^[[:space:]]*```/ { infence = !infence; next }
-              infence { next }
-              # URLs (e.g. footnote targets) cannot be wrapped.
-              length($0) > 72 && $0 !~ /https?:\/\// {
-                printf "- body line %d is %d characters (max 72): %s\n", NR, length($0), $0
-              }
-              /, (so|since) / { printf "- line %d has an \"X, so/since Y\" clause: %s\n", NR, $0 }
-              /, (and|or) / { printf "- line %d has a comma before and/or: %s\n", NR, $0 }
-            ' <<<"$msg")
-
-            [[ -n "$findings" ]] || exit 0
-
-            context=$(printf 'Commit message check (code-formatting.md, writing-style.md) on HEAD:\n%s\nFix with git commit --amend unless the commit is already pushed or the flagged text is quoted/verbatim.' "$findings")
-
-            jq -n --arg ctx "$context" '{hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: $ctx}}'
-          '';
+          remind-mistake-log = ./hooks/remind-mistake-log.sh;
+          check-writing-style = ./hooks/check-writing-style.sh;
+          check-commit-message = ./hooks/check-commit-message.sh;
         };
 
         rules = {
