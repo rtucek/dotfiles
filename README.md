@@ -1,13 +1,13 @@
 # Dotfiles
 
-My dotfiles (and now, system configuration) - use them as a reference for your personal use and
+My dotfiles (and now, system configuration). Use them as a reference for your personal use and
 contribute suggestions and improvements.
 
 As of 2026, I've switched from an [Arch-based](https://archlinux.org/) setup, where dotfiles were
 managed with [Chezmoi](https://www.chezmoi.io/), to [NixOS](https://nixos.org/) via a flake-based
 approach.
 
-Dotfiles in the home directory - including most tools whenever possible - are managed via [Home
+Dotfiles in the home directory, including most tools whenever possible, are managed via [Home
 Manager](https://nix-community.github.io/home-manager/).
 
 Historical Arch configuration may be inspected by looking at the
@@ -51,7 +51,7 @@ In order to generate a new key, run:
 age-keygen -pq
 ```
 
-This will dump an age identity - both the public and private keys - to stdout.[^age-docs]
+This will dump an age identity (both the public and private keys) to stdout.[^age-docs]
 Store the output in a temporary file.
 
 
@@ -113,7 +113,7 @@ find secrets -name '*.yaml' -type f -print0 | xargs -0 -l sops updatekeys --yes
 ```
 
 You should see all relevant secret files updated in the secrets folder. A notable exception may be
-secrets, for which other exclusive creation rules take precedence.
+secrets for which other exclusive creation rules take precedence.
 
 
 #### Extend the flake
@@ -331,8 +331,8 @@ Essentially, it comes down to the following 3 items:
   DO NOT(!) delete the DBX keys. This represents the "Forbidden Signature Database".
 
 The exact steps to enter Setup Mode vary significantly by vendor. On some ThinkPads, you select
-"Reset to Setup Mode" explicitly; on Framework laptops, you delete each PK/KEK/DB entry
-individually (never "Erase all Secure Boot Settings"); on Microsoft Surface devices, simply
+"Reset to Setup Mode" explicitly. On Framework laptops, you delete each PK/KEK/DB entry
+individually (never "Erase all Secure Boot Settings"). On Microsoft Surface devices, simply
 disabling Secure Boot already puts the firmware into Setup Mode.
 
 See [Lanzaboote's vendor-specific
@@ -399,13 +399,13 @@ As a sensible default, the disk layout is defined as follows (see
 [./hosts/common/disko.nix](./hosts/common/disko.nix)):
 
 In short, there are 2 main partitions:
-- 1st partition is the EFI boot partition (1GB in size; FAT32 formatted; mounted at `/boot`)
+- 1st partition is the EFI boot partition (1GB in size, FAT32 formatted, mounted at `/boot`)
 - 2nd partition consumes the entire remaining disk space and is encrypted via LUKS2
 
 The encrypted partition uses LVM with a volume group, called `volgroup0`. The VG has 2 logical
 volumes:
-- `lv_home`, mounted at `/home` (ext4; consuming 33% of the volume group by default)
-- `lv_root`, mounted at `/` (ext4; consuming 33% of the volume group by default)
+- `lv_home`, mounted at `/home` (ext4, consuming 33% of the volume group by default)
+- `lv_root`, mounted at `/` (ext4, consuming 33% of the volume group by default)
 
 If you wish to change the predefined 33 % VG disk size consumption, override
 `disko.devices.lvm_vg.volgroup0.lvs.lv_root.size` and

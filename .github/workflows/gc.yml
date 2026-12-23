@@ -1,8 +1,7 @@
 # Garbage collection for the Hestia binary cache used in check.yml.
 #
-# Must run on the default branch: a PR job's cache scope is read-only
-# towards the default branch and dies with the PR, but the default-branch
-# scope grows forever without GC.
+# Must run on the default branch: a PR job's cache scope is read-only towards the default branch and
+# dies with the PR, but the default-branch scope grows forever without GC.
 
 name: Cache GC
 
@@ -32,13 +31,12 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v6
-      # The action wires its daemon into nix.conf, so nix must be present.
+      # nix must be present: the action wires its daemon into nix.conf.
       - uses: cachix/install-nix-action@v31
         with:
           install_url: https://nixos.org/nix/install
-      # Default `version` (latest release) is what exports HESTIA_BIN. The
-      # daemon it starts is unused here, GC only needs the binary and the
-      # cache API tokens.
+      # Default `version` (latest release) is what exports HESTIA_BIN. The daemon it starts is
+      # unused here. GC only needs the binary and the cache API tokens.
       - uses: Mic92/hestia@v3
       - name: Run garbage collection
         run: |

@@ -24,8 +24,7 @@
               content = {
                 type = "luks";
                 name = "volgroup0";
-                # To be provided via nixos-anywhere.
-                # e.g. via...
+                # To be provided via nixos-anywhere, e.g. via:
                 #
                 # ```
                 # nix run github:numtide/nixos-anywhere -- \
@@ -50,11 +49,10 @@
       };
     };
     lvm_vg = {
-      # As a sensitive default, partitions for "/" and "/home" will each
-      # get 33 %, leaving the remaining 33 % for extending when needed.
+      # As a sensible default, partitions for "/" and "/home" will each get 33 %, leaving the
+      # remaining 33 % for extending when needed.
       #
-      # Nonetheless, it's generally recommended that each host define
-      # its own proper volume size.
+      # Nonetheless, it's generally recommended that each host define its own proper volume size.
       volgroup0 = {
         type = "lvm_vg";
         lvs = {

@@ -1,8 +1,7 @@
 { lib, ... }:
 {
   programs.hyprlock = {
-    # Note: `security.pam.services.hyprlock.enable = true` is required in order
-    # to work.
+    # Note: `security.pam.services.hyprlock.enable = true` is required in order to work.
     enable = true;
 
     settings =
@@ -74,8 +73,8 @@
           # dots_size = 0.4;
           dots_spacing = 0.3;
 
-          # Uncomment to use an input indicator that does not show the password
-          # length (similar to swaylock's input indicator)
+          # Uncomment to use an input indicator that does not show the password length (similar to
+          # swaylock's input indicator)
           # hide_input = true;
           position = "0, -20";
           halign = "center";

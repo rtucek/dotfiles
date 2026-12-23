@@ -362,10 +362,10 @@ in
           };
 
           temperature = {
-            # see https://github.com/Alexays/Waybar/wiki/Module:-Temperature
-            # Leave commented out as the module will pick sensitive defaults
+            # See https://github.com/Alexays/Waybar/wiki/Module:-Temperature
+            # Leave commented out: the module picks sensible defaults
             # "thermal-zone"= 2;
-            # Leave commented out as the module will pick sensitive defaults
+            # Leave commented out: the module picks sensible defaults
             # "hwmon-path"= "/sys/class/hwmon/hwmon2/temp1_input";
             format-icons = [
               ""

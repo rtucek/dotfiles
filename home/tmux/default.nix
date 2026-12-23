@@ -18,8 +18,7 @@
     clock24 = true;
 
     extraConfig = ''
-      # Set ability to capture on start and restore on exit window data when
-      # running an application
+      # Set ability to capture on start and restore on exit window data when running an application
       setw -g alternate-screen on
 
       # Scrolling
@@ -58,8 +57,7 @@
 
 
       ### TWEAK UI ###
-      # Derived from
-      # https://www.hamvocke.com/blog/a-guide-to-customizing-your-tmux-conf/
+      # Derived from https://www.hamvocke.com/blog/a-guide-to-customizing-your-tmux-conf/
 
       # Re-enumerate windows on close
       set-option -g renumber-windows on

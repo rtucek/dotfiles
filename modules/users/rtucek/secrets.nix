@@ -7,14 +7,14 @@
 let
   inherit (lib) types;
 
-  # Whitelist of secret names this module knows about + where each one's decrypted content is
+  # Whitelist of secret names this module knows about and where each one's decrypted content is
   # placed.
   #
-  # `path = null` means the secret isn't materialized at a custom location, it's only ever consumed
+  # `path = null` means the secret isn't materialized at a custom location. It's only ever consumed
   # via `sops.placeholder.<name>` (e.g. from a template elsewhere).
   #
-  # `templates` are fixed and non-overridable `sops.templates` entries this secret feeds.
-  # The same token is also audited wherever it ends up rendered.
+  # `templates` are fixed and non-overridable `sops.templates` entries this secret feeds. The same
+  # token is also audited wherever it ends up rendered.
   #
   # A host that genuinely needs something different can still override
   # `home-manager.users.rtucek.sops.templates.<name>` directly with `lib.mkForce`.
@@ -178,9 +178,8 @@ in
         ) secretDefs.${name}.templates)
       ) { } (builtins.attrNames enabledSecrets);
 
-      # One named rule set per audited secret, via the shared API in `audit.nix`.
-      # Covers the secret's own decrypted path plus every template it feeds (see `secretDefs`
-      # above).
+      # One named rule set per audited secret, via the shared API in `audit.nix`. Covers the
+      # secret's own decrypted path plus every template it feeds (see `secretDefs` above).
       rtucek.audit.rule = lib.mapAttrs' (name: secretCfg: {
         name = "secret_${name}";
         value = {

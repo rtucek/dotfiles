@@ -1,7 +1,6 @@
 { lib, pkgs, ... }:
 {
-  # OpenSSH should generally be disabled by default and only activated when
-  # needed via systemd.
+  # OpenSSH should generally be disabled by default and only activated when needed via systemd.
   systemd.services.sshd.wantedBy = lib.mkForce [ ];
 
   services.openssh = {
@@ -20,11 +19,11 @@
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
 
-      # Clients with many keys in their agent offer them one by one.
-      # The default of 6 would disconnect them before the right key is tried.
+      # Clients with many keys in their agent offer them one by one. The default of 6 would
+      # disconnect them before the right key is tried.
       #
-      # Raising it is cheap with passwords off. fail2ban doesn't count rejected keys for valid
-      # users either (see ./fail2ban.nix).
+      # Raising it is cheap with passwords off. fail2ban doesn't count rejected keys for valid users
+      # either (see ./fail2ban.nix).
       MaxAuthTries = 30;
     };
   };

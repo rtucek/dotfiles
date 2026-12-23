@@ -53,10 +53,9 @@
     };
 
     scdaemonSettings = {
-      # Tweak GPG's own smart card daemon in order to play nice with pcscd.
-      # Essentially, scdaemon shall not try to acquire an exclusive lock and
-      # this will conflict with pcscd, which tries to do the same.
-      # Luckily, scdaemon supports sharing access with pcscd.
+      # Tweak GPG's own smart card daemon in order to play nice with pcscd. Essentially, scdaemon
+      # shall not try to acquire an exclusive lock. That would conflict with pcscd, which tries to
+      # do the same. Luckily, scdaemon supports sharing access with pcscd.
       disable-ccid = true;
       pcsc-shared = true;
     };
@@ -75,8 +74,7 @@
     enableScDaemon = true;
     enableSshSupport = true;
 
-    # Cache passphrase for the given TTL in seconds.
-    # Extend the cache lifetime on cache hits.
+    # Cache passphrase for the given TTL in seconds. Extend the cache lifetime on cache hits.
     defaultCacheTtl = 60 * 60;
     defaultCacheTtlSsh = 60 * 60;
 

@@ -10,8 +10,8 @@ let
   mkdir = "${lib.getBin pkgs.coreutils-full}/bin/mkdir";
 in
 pkgs.writeShellScriptBin "clone-dotfiles.sh" ''
-  # Only clone if the .git directory doesn't exist
-  # This preserves local changes if the repo already exists
+  # Only clone if the .git directory doesn't exist. This preserves local changes if the repo already
+  # exists.
   if [ -d "${targetDir}/.git" ]; then
     echo "dotfiles repostiory already exists"
 

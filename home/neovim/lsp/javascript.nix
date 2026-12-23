@@ -18,8 +18,8 @@
       # see https://github.com/prettier/prettier
       prettier = {
         enable = true;
-        # filetypes is explicit: the none-ls default list also includes other fiile types like
-        # yaml and markdown.
+        # filetypes is explicit: the none-ls default list also includes other file types like yaml
+        # and markdown.
         settings.filetypes = [
           "javascript"
           "javascriptreact"

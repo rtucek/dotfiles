@@ -2,8 +2,7 @@
 {
   programs.nixvim = {
     opts = {
-      # Set signcolumn to be always present.
-      # This way, we don't have awkward flash jumps.
+      # Set signcolumn to be always present. This way, we don't have awkward flash jumps.
       signcolumn = "yes";
     };
 
