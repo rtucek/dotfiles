@@ -1,2 +1,2 @@
 #!/usr/bin/env bash
-echo 'Hook reminder: before replying, check the message you just received for typos/grammar mistakes and log them per english-mistake-log.md - do not skip this because the message is technical or task-focused.'
+echo 'Hook reminder: before replying, check the message you just received for typos/grammar mistakes and log them per english-mistake-log.md - do not skip this because the message is technical or task-focused. Log each mistake with its own Bash tool call running the claude-log-mistake shell command (it is not a tool of its own) and escape backticks, $, " and \ inside the double-quoted arguments.'

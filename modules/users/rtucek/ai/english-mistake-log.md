@@ -43,9 +43,10 @@ Never flag anything inside code blocks, shell commands, file paths,
 identifiers or proper nouns. The goal is catching real mistakes, not
 achieving perfect formal English, skip borderline style nitpicks.
 
-Insert with the `claude-log-mistake` CLI, e.g.:
+`claude-log-mistake` is a shell command, not a tool of its own. Insert
+by running it through the Bash tool, e.g.:
 
-```
+```bash
 claude-log-mistake --category typo --quote "..." --correction "**fixed** (not original)"
 ```
 
@@ -56,7 +57,14 @@ else triggers an approval prompt:
 
 - no chaining with `&&`, `;`, `|` or newlines, neither with another
   `claude-log-mistake` nor with other commands
-- no `$(...)`, backticks or shell variables in the arguments
+- no `$(...)`, unescaped backticks or shell variables in the arguments
+
+Pass `--quote` and `--correction` in double quotes and escape what Bash
+still expands there. User messages often contain backticks around paths
+or code. Unescaped, Bash runs them as a command and the quote is stored
+with a hole in it. Escape each backtick as `` \` ``, `$` as `\$`, `"` as
+`\"` and `\` as `\\`. Don't switch to single quotes: they break on every
+apostrophe in the user's text.
 
 The user prunes old rows themselves with `sqlite3`/`litecli`; never run
 `DELETE` on this table yourself. A markdown report can be generated with
