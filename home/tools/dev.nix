@@ -45,8 +45,8 @@
 
   programs = {
     mise = {
-      # Use mise, for relative quickly switching between various language versions.
-      # see https://mise.jdx.dev/core-tools.html for details.
+      # Use mise for relatively quick switching between various language versions. See
+      # https://mise.jdx.dev/core-tools.html for details.
       enable = true;
 
       enableBashIntegration = true;

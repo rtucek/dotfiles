@@ -62,9 +62,8 @@ pkgs.writeShellScriptBin "sound.sh" ''
     TARGET_VOLUME="$(( 0 <= $TARGET_VOLUME ? $TARGET_VOLUME : 0 ))"
     TARGET_VOLUME="$(( $TARGET_VOLUME <= 100 ? $TARGET_VOLUME : 100 ))"
 
-    # Set again with properly rounded value
-    # As a special case, wpctl wants to target volume as a fraction.
-    # That is, 50 % => 0.50; 100 % => 1.00; etc
+    # Set again with the properly rounded value. As a special case, wpctl wants the target volume as
+    # a fraction: 50 % is 0.50, 100 % is 1.00 and so on.
     ${wpctl} set-volume "@DEFAULT_SINK@" "$(printf '%.2f' "$(echo "$TARGET_VOLUME / 100" | ${bc} -l)")"
 
     # icon to display

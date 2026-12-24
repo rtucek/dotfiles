@@ -9,10 +9,9 @@
       enable = true;
       xwayland.enable = true;
 
-      # UWSM (programs.hyprland.withUWSM) owns the session targets and the environment export.
-      # HM's conflicts with it:
-      # Its start hook stops hyprland-session.target which propagates the stop to
-      # graphical-session.target and takes the UWSM session down with it.
+      # UWSM (programs.hyprland.withUWSM) owns the session targets and the environment export. HM's
+      # conflicts with it: its start hook stops hyprland-session.target, which propagates the stop
+      # to graphical-session.target and takes the UWSM session down with it.
       systemd.enable = false;
 
       configType = "lua";
@@ -712,9 +711,9 @@
               no_focus = true;
             }
 
-            # These pop up from background daemons - such as gpg-agent and
-            # xdg-desktop-portal-hyprland - and otherwise sometimes land on a stale/background
-            # workspaces instead of wherever the mouse/focus currently is.
+            # These pop up from background daemons, such as gpg-agent and
+            # xdg-desktop-portal-hyprland, and otherwise sometimes land on a stale/background
+            # workspace instead of wherever the mouse/focus currently is.
             #
             # "m+0" forces them onto the active workspace of the currently focused monitor instead.
             {

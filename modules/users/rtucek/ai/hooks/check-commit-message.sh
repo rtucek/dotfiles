@@ -7,8 +7,8 @@ cwd=$(jq -r '.cwd // empty' <<<"$input")
 
 grep -qE '(^|[^[:alnum:]_-])git([[:space:]]+-[^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*)?)*[[:space:]]+commit([[:space:]]|$)' <<<"$cmd" || exit 0
 
-# The commit may have failed or been a no-op. Only look at HEAD when it was committed
-# within the last minute, so an older commit doesn't get blamed.
+# The commit may have failed or been a no-op. Only look at HEAD when it was committed within the
+# last minute. An older commit then doesn't get blamed.
 committed=$(git -C "${cwd:-.}" log -1 --format=%ct 2>/dev/null) || exit 0
 (( $(date +%s) - committed <= 60 )) || exit 0
 

@@ -16,8 +16,7 @@
       flakeInputs = lib.filterAttrs (_: v: lib.isType "flake" v) inputs;
     in
     {
-      # Pin the registry.
-      # This avoids downloading and evaling a new nixpkgs version every time.
+      # Pin the registry. This avoids downloading and evaling a new nixpkgs version every time.
       registry = lib.mapAttrs (_: v: { flake = v; }) flakeInputs;
 
       # Set the path for channels compat

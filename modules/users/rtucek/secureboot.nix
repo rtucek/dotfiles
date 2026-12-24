@@ -22,8 +22,8 @@ in
       pkgs.sbctl
     ];
 
-    # Lanzaboote will replace systemd-boot, hence systemd-boot has to be forcefully disabled.
-    # As such, it will override what we configure as a sensible default in `system/core/boot.nix`.
+    # Lanzaboote will replace systemd-boot, hence systemd-boot has to be forcefully disabled. As
+    # such, it will override what we configure as a sensible default in `system/core/boot.nix`.
     boot.loader.systemd-boot.enable = lib.mkForce false;
 
     boot.lanzaboote = {

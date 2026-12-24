@@ -7,11 +7,10 @@ file_path=$(jq -r '.tool_input.file_path // empty' <<<"$input")
 [[ "$file_path" == *.md ]] || exit 0
 [[ -f "$file_path" ]] || exit 0
 
-# Strip fenced code blocks (```...```), then look for non-ASCII
-# punctuation the writing-style rule bans: em dash, en dash, arrow,
-# bullet glyph, curly quotes. Inline `code spans` are not excluded
-# (would need heavier parsing) - false positives there are possible
-# and acceptable for a warn-only check.
+# Strip fenced code blocks (```...```), then look for non-ASCII punctuation the writing-style rule
+# bans: em dash, en dash, arrow, bullet glyph, curly quotes. Inline `code spans` are not excluded
+# (would need heavier parsing). False positives there are possible and acceptable for a warn-only
+# check.
 hits=$(awk '
   /^```/ { infence = !infence; next }
   !infence

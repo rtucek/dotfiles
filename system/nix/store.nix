@@ -13,9 +13,8 @@
       persistent = true;
     };
 
-    # Run store optimisation on a low-priority timer instead of synchronously
-    # after every build/switch (which is what `settings.auto-optimise-store`
-    # would do).
+    # Run store optimisation on a low-priority timer instead of synchronously after every
+    # build/switch (which is what `settings.auto-optimise-store` would do).
     optimise = {
       automatic = true;
       persistent = true;

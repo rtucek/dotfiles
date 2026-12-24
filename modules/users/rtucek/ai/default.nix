@@ -69,8 +69,8 @@ in
                     # Mechanical check (not just a nudge)
                     #
                     # Unlike the mistake-log reminder above, writing-style.md violations land in
-                    # text Claude produces. That makes them checkable by script. Scoped to *.md
-                    # only for now.
+                    # text Claude produces. That makes them checkable by script. Scoped to *.md only
+                    # for now.
                     #
                     # Warns via additionalContext rather than blocking: a hard gate would yield
                     # false positives on legitimate quoted/historical prose (e.g. a KB article

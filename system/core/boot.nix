@@ -11,14 +11,13 @@
     # Default to latest and greatest kernel by default.
     kernelPackages = pkgs.linuxPackages_latest;
 
-    # Typical kernel parameters, which we'd usually pass via GRUB's
-    # `GRUB_CMDLINE_LINUX_DEFAULT`.
+    # Typical kernel parameters, which we'd usually pass via GRUB's `GRUB_CMDLINE_LINUX_DEFAULT`.
     #
     # Nothing at the moment... \o/
     # kernelParams = [];
 
-    # Set console logging verbosity to KERN_ERR.
-    # see https://www.kernel.org/doc/html/next/core-api/printk-basics.html
+    # Set console logging verbosity to KERN_ERR. See
+    # https://www.kernel.org/doc/html/next/core-api/printk-basics.html
     consoleLogLevel = 3;
 
     # Use systemd-boot on UEFI instead of GRUB.
