@@ -1,7 +1,7 @@
 ## Code formatting
 
-Layout rules for code comments and commit messages. The wording rules from `writing-style` apply on
-top.
+Layout rules for code comments, commit messages and PR descriptions. The wording rules from
+`writing-style` apply on top.
 
 ### Code comments
 
@@ -37,7 +37,7 @@ func doSomething() error {
 }
 ````
 
-### Commit messages
+### Commit messages and PR descriptions
 
 Follow https://cbea.ms/git-commit/:
 
@@ -47,6 +47,10 @@ Follow https://cbea.ms/git-commit/:
   rule.
 - Blank line between subject and body.
 - Wrap the body at 72 characters, regardless of `.editorconfig`.
-- The body explains what changed and why, not how.
+- The body is one short paragraph on what changed and why, not how. Few people read past it.
+- Leave out what the diff already shows: per-file lists, typo inventories, things left unchanged.
+  Add more only for a why the diff can't show, like a root cause or a rejected alternative.
 - Skip the body when the subject says enough. Small or self-explanatory commits get a subject line
   only.
+- PR descriptions follow the same rules: title like a subject, body like a commit body. A squash
+  merge turns them into the commit message on the default branch.
