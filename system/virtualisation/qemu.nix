@@ -6,6 +6,6 @@
 }:
 {
   environment.systemPackages = lib.mkIf config.rtucek.virtualisation.qemu.enable [
-    pkgs.qemu
+    pkgs.qemu_full
   ];
 }
