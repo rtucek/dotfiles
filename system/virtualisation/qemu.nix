@@ -6,8 +6,9 @@
 }:
 {
   environment = lib.mkIf config.rtucek.virtualisation.qemu.enable {
-    systemPackages = [
-      pkgs.qemu_full
+    systemPackages = with pkgs; [
+      qemu_full
+      virt-viewer
     ];
 
     # Expose stable paths for OVMF files
