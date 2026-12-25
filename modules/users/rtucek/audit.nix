@@ -186,15 +186,30 @@ in
       #
       # A `path` watch on those symlinks goes stale on the next switch, but a `dir` watch on their
       # stable parent doesn't.
-      sops-common = {
-        triggerUnit = "home.mount";
-        paths = [ "/home/rtucek/.config/sops-nix" ];
-        dirs = [
-          "/run/user/1000/secrets.d"
-          "/run/secrets.d"
-          "/run/secrets-for-users.d"
-        ];
-      };
+      #
+      # The home-manager locations only exist on hosts with user-level secrets. sops-nix's
+      # home-manager module, including its `sops-nix` user unit, is behind `mkIf (cfg.secrets !=
+      # { })` [^1]. `auditctl` rejects a `dir` watch on a missing directory, which would leave this
+      # unit retrying forever and make every switch report it as failed.
+      #
+      # The system-level locations are always there: `initial_hashed_password` in `user.nix` is a
+      # system secret on every host.
+      #
+      # [^1]: https://github.com/Mic92/sops-nix/blob/031cadb3ecf121a36c6808fd920bc7475e4215e7/modules/home-manager/sops.nix#L349
+      sops-common =
+        let
+          hmSops = config.home-manager.users.rtucek.sops;
+          hasUserSecrets = hmSops.secrets != { } || hmSops.templates != { };
+          uid = toString config.users.users.rtucek.uid;
+        in
+        {
+          triggerUnit = "home.mount";
+          paths = lib.optional hasUserSecrets "/home/rtucek/.config/sops-nix";
+          dirs = lib.optional hasUserSecrets "/run/user/${uid}/secrets.d" ++ [
+            "/run/secrets.d"
+            "/run/secrets-for-users.d"
+          ];
+        };
 
       # `~/.ssh/authorized_keys` doesn't exist today so a `path` watch on it can't be added.
       #
