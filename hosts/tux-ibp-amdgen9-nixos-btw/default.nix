@@ -5,6 +5,7 @@
     inputs.nixos-hardware.nixosModules.tuxedo-infinitybook-pro14-gen9-amd
     ../../modules
     ./sops.nix
+    ./tmuxinator.nix
   ];
 
   networking.hostName = "tux-ibp-amdgen9-nixos-btw";
