@@ -68,6 +68,10 @@ in
     # User config
     users.users.rtucek = {
       isNormalUser = true;
+      # Pinned instead of allocated: an allocated UID is only known at runtime, but `audit.nix`
+      # needs `/run/user/<uid>` at eval time. 1000 is what every host got allocated so far and what
+      # `nix-install.sh` assumes with `--chown`.
+      uid = 1000;
       hashedPasswordFile = config.sops.secrets.initial_hashed_password.path;
       openssh.authorizedKeys.keys = cfg.defaultAuthorizedSshKeys;
       shell = cfg.defaultShell;
