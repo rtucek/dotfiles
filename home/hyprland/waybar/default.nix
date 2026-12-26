@@ -229,7 +229,7 @@ in
             # see https://github.com/Alexays/Waybar/wiki/Module:-Disk
             interval = 30;
             format = "󰋊 {percentage_used}%";
-            path = "/";
+            paths = [ "/" ];
             unit = "GB";
             tooltip = true;
             tooltip-format = "Free:\t\t{specific_free:0.2f} GB\t({percentage_free}%)\nUsed:\t\t{specific_used:0.2f} GB\t({percentage_used}%)\nTotal space:\t{specific_total:0.2f} GB";
