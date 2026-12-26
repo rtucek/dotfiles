@@ -40,6 +40,7 @@
     ai.claude-code.enable = true;
 
     virtualisation = {
+      qemu.enable = true;
       docker.enable = true;
       podman.enable = true;
       containers.enable = true;
