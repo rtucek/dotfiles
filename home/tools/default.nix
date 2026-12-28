@@ -11,7 +11,7 @@
     ./security.nix
     ./sys.nix
     ./virt.nix
-    ./vpc.nix
+    ./infra.nix
     ./web.nix
   ];
 }
