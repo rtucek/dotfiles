@@ -11,6 +11,9 @@
     pkgs.dig
     pkgs.whois
 
+    # VPN
+    pkgs.wireguard-tools
+
     # Debugging
     pkgs.ipcalc
     pkgs.traceroute
