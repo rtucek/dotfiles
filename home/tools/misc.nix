@@ -6,6 +6,7 @@
     pkgs.fortune
     pkgs.gimp
     pkgs.gitlogue
+    pkgs.graphviz
     pkgs.lolcat
     pkgs.pwgen
   ];
