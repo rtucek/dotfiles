@@ -6,8 +6,8 @@ let
   jq = "${lib.getBin pkgs.jq}/bin/jq";
 in
 pkgs.writeShellScriptBin "nmcli-active-vpn-conn.sh" ''
-  ALL_ACTIVE_CONNS="$(${nmcli} con show --active)"
-  ALL_ACTIVE_VPN_CONNS="$(echo "$ALL_ACTIVE_CONNS" | ${awk} '{ if ($3=="vpn" || $3=="wireguard") print $1}')"
+  ALL_ACTIVE_CONNS="$(${nmcli} -t -f 'NAME,TYPE' con show --active)"
+  ALL_ACTIVE_VPN_CONNS="$(echo "$ALL_ACTIVE_CONNS" | ${awk} -F ':' '($2 == "vpn" || $2 == "wireguard") { print $1 }')"
   ALL_ACTIVE_VPN_CONNS_CNT="$(echo "$ALL_ACTIVE_VPN_CONNS" | ${wc} -l)"
 
   if [[ "$ALL_ACTIVE_VPN_CONNS" == "" ]]; then
