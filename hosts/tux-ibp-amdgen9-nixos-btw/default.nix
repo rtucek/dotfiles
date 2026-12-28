@@ -6,6 +6,8 @@
     ../../modules
     ./sops.nix
     ./tmuxinator.nix
+    # This host's WireGuard key is the one registered in the infra repo.
+    ../../networks/infra.nix
   ];
 
   networking.hostName = "tux-ibp-amdgen9-nixos-btw";
