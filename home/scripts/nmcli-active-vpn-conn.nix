@@ -7,7 +7,7 @@ let
 in
 pkgs.writeShellScriptBin "nmcli-active-vpn-conn.sh" ''
   ALL_ACTIVE_CONNS="$(${nmcli} con show --active)"
-  ALL_ACTIVE_VPN_CONNS="$(echo "$ALL_ACTIVE_CONNS" | ${awk} '{ if ($3=="vpn") print $1}')"
+  ALL_ACTIVE_VPN_CONNS="$(echo "$ALL_ACTIVE_CONNS" | ${awk} '{ if ($3=="vpn" || $3=="wireguard") print $1}')"
   ALL_ACTIVE_VPN_CONNS_CNT="$(echo "$ALL_ACTIVE_VPN_CONNS" | ${wc} -l)"
 
   if [[ "$ALL_ACTIVE_VPN_CONNS" == "" ]]; then
