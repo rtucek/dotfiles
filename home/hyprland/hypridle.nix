@@ -53,7 +53,7 @@ in
           # Screen off when timeout has passed
           on-timeout = dpms "off";
           # Screen on when activity is detected after timeout has fired.
-          on-resume = "${dpms "on"} && brightnessctl -r";
+          on-resume = "${dpms "on"} && ${brightnessctl} -r";
         }
         {
           # Suspend the machine
