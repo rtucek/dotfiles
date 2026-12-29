@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, pkgs, ... }:
 {
   imports = [
     ./hardware-configuration.nix
@@ -8,6 +8,11 @@
     ./sops.nix
     ./scripts.nix
     ./tmuxinator.nix
+  ];
+
+  home-manager.users.rtucek.home.packages = with pkgs; [
+    mbpoll
+    mosquitto
   ];
 
   networking.hostName = "dell-prec-5570-nixos-btw";
