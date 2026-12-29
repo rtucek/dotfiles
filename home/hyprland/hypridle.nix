@@ -4,6 +4,9 @@ let
   hyprlock = "${lib.getExe pkgs.hyprlock}";
   loginctl = "${lib.getBin pkgs.systemd}/bin/loginctl";
   hyprctl = "${lib.getBin pkgs.hyprland}/bin/hyprctl";
+  # With the Lua config, `hyprctl dispatch` takes a Lua dispatcher expression. The old
+  # `dispatch dpms on` form fails to parse. Without a monitor field it targets all monitors.
+  dpms = action: "${hyprctl} dispatch 'hl.dsp.dpms({ action = \"${action}\" })'";
   brightnessctl = "${lib.getExe pkgs.brightnessctl}";
   systemctl = "${lib.getBin pkgs.systemd}/bin/systemctl";
 in
@@ -18,7 +21,7 @@ in
         # Lock before suspend.
         before_sleep_cmd = "${loginctl} lock-session";
         # To avoid having to press a key twice to turn on the display.
-        after_sleep_cmd = "${hyprctl} dispatch dpms on";
+        after_sleep_cmd = dpms "on";
       };
 
       listener = [
@@ -48,9 +51,9 @@ in
           # Turn off screen
           timeout = 450;
           # Screen off when timeout has passed
-          on-timeout = "${hyprctl} dispatch dpms off";
+          on-timeout = dpms "off";
           # Screen on when activity is detected after timeout has fired.
-          on-resume = "${hyprctl} dispatch dpms on && brightnessctl -r";
+          on-resume = "${dpms "on"} && brightnessctl -r";
         }
         {
           # Suspend the machine
