@@ -388,6 +388,11 @@
             disable_hyprland_logo = true;
           };
 
+          # Auto-HDR switches the output to HDR (PQ) for fullscreen windows that accept the offered
+          # HDR image description, Brave included. Monitors behind an MST dock don't get the HDR
+          # metadata, so the LG keeps decoding the signal as SDR and fullscreen video turns gray.
+          config.render.cm_auto_hdr = 0;
+
           #############
           ### INPUT ###
           #############
