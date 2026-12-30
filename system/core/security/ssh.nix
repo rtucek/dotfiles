@@ -11,6 +11,11 @@
     # Rely on the NixOS packaging team to have algorithms up2date.
     enableRecommendedAlgorithms = true;
 
+    # Only trust the keys declared in `users.users.<name>.openssh.authorizedKeys`, which NixOS puts
+    # into the root-owned `/etc/ssh/authorized_keys.d/`. Otherwise anything running as the user could
+    # add a key to `~/.ssh/authorized_keys` and log in with it the next time sshd runs.
+    authorizedKeysInHomedir = false;
+
     settings = {
       # ... never ever ...
       PermitRootLogin = lib.mkForce "no";
