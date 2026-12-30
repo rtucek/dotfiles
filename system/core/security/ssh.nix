@@ -16,7 +16,37 @@
     # add a key to `~/.ssh/authorized_keys` and log in with it the next time sshd runs.
     authorizedKeysInHomedir = false;
 
+    # No RSA host key: ed25519 covers every current client, the hybrid adds post-quantum signatures.
+    # It also keeps sops-nix from importing the RSA key as a GPG key (`sops.gnupg.sshKeyPaths`).
+    # User keys are unaffected: RSA keys (e.g. on a YubiKey) can still log in.
+    hostKeys = [
+      {
+        type = "ed25519";
+        path = "/etc/ssh/ssh_host_ed25519_key";
+      }
+      {
+        type = "mldsa44-ed25519";
+        path = "/etc/ssh/ssh_host_mldsa44_ed25519_key";
+      }
+    ];
+
     settings = {
+      AllowUsers = [ "rtucek" ];
+
+      # Nothing may forward into the laptop: no TCP, agent or socket forwarding. Outbound tunnels
+      # (`ssh -R` to another host) depend on the other side's sshd and keep working.
+      DisableForwarding = true;
+
+      # `~/.ssh/rc` would run on every login, the same persistence path as a user-owned
+      # `authorized_keys`.
+      PermitUserRC = false;
+
+      # Unauthenticated connections get 30s instead of 120s. Dead sessions close after 2 missed
+      # keepalives, 10 minutes.
+      LoginGraceTime = 30;
+      ClientAliveInterval = 300;
+      ClientAliveCountMax = 2;
+
       # ... never ever ...
       PermitRootLogin = lib.mkForce "no";
 
