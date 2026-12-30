@@ -12,14 +12,19 @@
     ## TCP hardening
     # Prevent bogus ICMP errors from filling up logs.
     "net.ipv4.icmp_ignore_bogus_error_responses" = 1;
-    # Reverse path filtering causes the kernel to do source validation of packets received from all
-    # interfaces. This can mitigate IP spoofing.
-    "net.ipv4.conf.default.rp_filter" = 1;
-    "net.ipv4.conf.all.rp_filter" = 1;
-    # Do not accept IP source route packets (we're not a router)
+    # No reverse path filtering here: the NixOS firewall's `checkReversePath` does it, in loose mode
+    # by default. Strict mode would drop legitimate traffic on a laptop with Wi-Fi, VPNs and Docker
+    # (asymmetric routing). A strict `rp_filter` sysctl wouldn't take effect anyway: the kernel uses
+    # the higher of `all` and the interface's own value [^1], which systemd sets to loose (2) for
+    # every interface [^2].
+    #
+    # [^1]: https://github.com/torvalds/linux/blob/7d0a66e4bb9081d75c82ec4957c50034cb0ea449/Documentation/networking/ip-sysctl.rst?plain=1#L2020-L2021
+    # [^2]: https://github.com/systemd/systemd/blob/8cc40e0c5e9234bf45084751ac53b1fbfe70b492/sysctl.d/50-default.conf#L25-L27
+
+    # Do not accept IP source route packets.
     "net.ipv4.conf.all.accept_source_route" = 0;
     "net.ipv6.conf.all.accept_source_route" = 0;
-    # Don't send ICMP redirects (again, we're not a router)
+    # Don't send ICMP redirects. Docker turns on forwarding, but the laptop isn't anyone's gateway.
     "net.ipv4.conf.all.send_redirects" = 0;
     "net.ipv4.conf.default.send_redirects" = 0;
     # Refuse ICMP redirects (MITM mitigations)
