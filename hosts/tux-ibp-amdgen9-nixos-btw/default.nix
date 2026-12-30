@@ -4,6 +4,7 @@
     ./hardware-configuration.nix
     inputs.nixos-hardware.nixosModules.tuxedo-infinitybook-pro14-gen9-amd
     ../../modules
+    ./audit.nix
     ./sops.nix
     ./tmuxinator.nix
     # This host's WireGuard key is the one registered in the infra repo.
