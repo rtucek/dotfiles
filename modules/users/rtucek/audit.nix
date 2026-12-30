@@ -119,7 +119,16 @@ in
         name = "audit-rules-nixos-home-${name}";
         value = {
           description = "Load Audit Rules for `${name}` after reaching `${ruleCfg.triggerUnit}`";
-          wantedBy = [ ruleCfg.triggerUnit ];
+          # `multi-user.target` gets a new rule set loaded on the next switch, not only after a
+          # reboot. switch-to-configuration only re-starts active *targets* to pull in new units
+          # [^1]. A mount or service as `triggerUnit` never brings in a unit that didn't exist
+          # before. The ordering below still holds: at boot, both are part of the same transaction.
+          #
+          # [^1]: https://github.com/NixOS/nixpkgs/blob/a70507a5bf7d2cf17e49402ec3da4471a4d2867d/pkgs/by-name/sw/switch-to-configuration-ng/src/main.rs#L1247-L1251
+          wantedBy = [
+            ruleCfg.triggerUnit
+            "multi-user.target"
+          ];
           # `audit-rules-nixos.service` (from `security.audit.enable`, needed regardless for the
           # kernel audit subsystem and auditd itself) always runs a blanket `auditctl -D` as part of
           # its own rule file, even with an empty `security.audit.rules`.
