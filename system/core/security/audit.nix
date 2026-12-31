@@ -44,13 +44,13 @@
 
     # `/etc/passwd` and `/etc/group` are world-readable.
     #
-    # As such, content isn't sensitive (no hashes, just usernames/UIDs/GIDs) and they get stat'd
+    # As such, content isn't sensitive (no hashes, just usernames/UIDs/GIDs) and they get read
     # constantly by completely ordinary software (anything resolving a UID to a username, like top,
     # htop, btop and friends).
     #
-    # `perm=rwa`'s `a` bit matches those routine reads too, not just actual attribute changes. That
-    # makes default `rwa` pure noise here. `w` still catches the thing actually worth knowing about:
-    # an unauthorized user/group added or modified.
+    # The `r` bit of the default `rwa` matches every one of those reads. That makes it pure noise
+    # here. `w` still catches the thing actually worth knowing about: an unauthorized user/group
+    # added or modified.
     system_accounts_public = {
       triggerUnit = "-.mount";
       perm = "w";
