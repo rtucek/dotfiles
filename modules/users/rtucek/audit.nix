@@ -41,12 +41,14 @@ let
         description = ''
           The `auditctl -F perm=` value applied to every path/dir in this rule set.
 
-          `a` (attribute) matches a pure metadata read (e.g. `stat`/`fstatat`) - not just an actual
-          attribute change. That makes it noisy for files that get stat'd routinely by unrelated
-          software (e.g. `/etc/passwd` by anything doing UID-to-username lookups such as top, htop
-          btop and friends).
+          `r` matches opening for reading, `w` writing, `a` attribute changes (chmod, chown,
+          xattrs). Metadata reads like `stat` match none of them [^1]. `r` makes it noisy for files
+          that unrelated software reads routinely (e.g. `/etc/passwd` by anything doing
+          UID-to-username lookups such as top, htop, btop and friends).
 
           Narrow to `"w"` for a world-readable file where only writes are worth catching.
+
+          [^1]: https://github.com/torvalds/linux/blob/7d0a66e4bb9081d75c82ec4957c50034cb0ea449/kernel/auditsc.c#L151-L170
         '';
       };
     };
@@ -119,7 +121,16 @@ in
         name = "audit-rules-nixos-home-${name}";
         value = {
           description = "Load Audit Rules for `${name}` after reaching `${ruleCfg.triggerUnit}`";
-          wantedBy = [ ruleCfg.triggerUnit ];
+          # `multi-user.target` gets a new rule set loaded on the next switch, not only after a
+          # reboot. switch-to-configuration only re-starts active *targets* to pull in new units
+          # [^1]. A mount or service as `triggerUnit` never brings in a unit that didn't exist
+          # before. The ordering below still holds: at boot, both are part of the same transaction.
+          #
+          # [^1]: https://github.com/NixOS/nixpkgs/blob/a70507a5bf7d2cf17e49402ec3da4471a4d2867d/pkgs/by-name/sw/switch-to-configuration-ng/src/main.rs#L1247-L1251
+          wantedBy = [
+            ruleCfg.triggerUnit
+            "multi-user.target"
+          ];
           # `audit-rules-nixos.service` (from `security.audit.enable`, needed regardless for the
           # kernel audit subsystem and auditd itself) always runs a blanket `auditctl -D` as part of
           # its own rule file, even with an empty `security.audit.rules`.
